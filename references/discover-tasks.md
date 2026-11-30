@@ -18,7 +18,7 @@ Finch Tasks are reward campaigns: a requester funds a USDC pool on chain, partic
 
 - `reward_pool`: total funded amount shared by all paid entries.
 - `reward_per_entry`: what one accepted entry earns.
-- `pool` (from `task`): this Task's live balance inside Finch's shared TaskVault contract on Base: `deposited`, `paid_out`, `refunded`, `available`, plus the funding transaction link. `vault_address` is shared by all Tasks, so cite `available`, not the contract's total holdings. `available` of zero means nothing is left to pay.
+- `pool` (from `task`): this Task's live balance in its returned TaskVault deployment: `deposited`, `paid_out`, `refunded`, `available`, plus `chain_id`, `currency`, `vault_address` and the funding transaction link. For example, `chain_id:8453` identifies a Base pool; use the returned fields for this Task instead of assuming every pool is on Base. A Vault can serve multiple Tasks, so cite this Task's `available`, not the contract's total holdings. `available` of zero means nothing is left to pay.
 
 ## Counts
 

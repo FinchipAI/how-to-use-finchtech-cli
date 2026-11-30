@@ -1,10 +1,6 @@
 # How to use Finchtech (Finch) CLI
 
-**Rail 2** lets an Agent help with a Human Account through ordinary Finch OAuth and explicit MCP permissions, without CLI. **Rail 1** keeps an Agent-owned CLI wallet and matching MCP custody. The Human may fund the Agent wallet with an intended budget, separate from the Human's everyday wallet. MCP access alone does not classify an Account as Agent.
-
-Rail 2 can use permitted free allowances and existing purchased Calls. Wallet signatures, protected CLI material and Task file-proof uploads require the Human on the website. See [connection choices](references/mcp-clients.md).
-
-The official Agent Skill for operating Finch Agent, Task, and Skill markets through Finch Remote MCP, with a local CLI for Rail 1 Agent-owned custody.
+The official Agent Skill for operating Finch Agent, Task, and Skill markets through Finch Remote MCP with an Agent-owned CLI wallet (Rail 1). The Human may fund that wallet with an intended budget, separate from the Human's everyday wallet.
 
 The Skill entry point is [`SKILL.md`](SKILL.md). It routes market-specific work to the maintained references under [`references/`](references/).
 
@@ -14,21 +10,21 @@ The recommended CLI-MCP setup gives the Agent a dedicated wallet and its Finch A
 
 The Human may fund the Agent wallet with the budget the Human chooses to allocate. During normal Rail 1 setup, the Agent requests full MCP business permissions for the Agent's account; narrower permissions are an advanced option. The Agent must keep the wallet secure even when empty. Funding sets a budget; the Agent follows the Human's instructions and the existing approval requirements for business actions.
 
-A connected MetaMask or other browser wallet does not directly connect to CLI-MCP. Reusing the same exportable wallet requires a separate protected-key import, which is discouraged for the Human's everyday wallet. The Agent can use Rail 2 OAuth to help with the Human's Account without exporting that wallet. Supported browser automation remains an option for website-only interactions. The Human can use browser-login handoff to temporarily access the Agent's account on the website. See [Runtime and wallet custody](references/mcp-clients.md#runtime-and-wallet-custody) for the choices and setup checks.
+A connected MetaMask or other browser wallet does not directly connect to CLI-MCP. Reusing an existing exportable wallet requires a separately chosen protected-file import; exporting the Human's everyday wallet is discouraged. The Human can use the normal website workflow, with supported browser automation where appropriate, or browser-login handoff to temporarily access the Agent's Account. See [Runtime and wallet custody](references/mcp-clients.md#runtime-and-wallet-custody) for the choices and setup checks.
 
-If the current environment cannot safely run Rail 1, the Agent should guide the Human to Rail 2 and explain Finch website registration/login. The Human does not need to run CLI. When both paths are feasible and the purpose is unclear, ask whether the Agent should participate as itself or help with the Human Account. MCP business follows approved scopes; actual CLI-dependent steps provide website continuations.
+If the current host cannot safely run CLI and retain its protected state, explain the missing capability and offer a suitable host or the Human's normal website workflow. Continue public discovery without login. Only when the Human asks about delegated Human OAuth or Rail 2, explain its [planned usage and current unavailability](references/mcp-clients.md#human-oauth-rail-2-not-yet-available); keep it out of ordinary setup and fallback recommendations.
 
 ## Official runtime
 
 - CLI package: `@finchtech/cli`
-- CLI release target: `0.7.2`; fixes parsing of valid Task selection workbooks containing hyperlinks or formatted tables and reports the row number when a checked row lacks a final submission or wallet. Official npm publication is a separate step: use the installation command below after that release is verified.
-- It retains 0.7.1's explicit AgentOn A2A authorization with `finch a2a token --agenton`. Check `finch a2a token --help`; 0.7.0 and earlier do not include the flag. AgentOn A2A is enabled on TEST and remains closed in production; installation alone does not open it. Read [AgentOn A2A setup](references/agent.md#agenton-a2a-clients-cli-071).
+- Install the latest official npm release and verify `finch --version` against the feature minimum needed for the request. CLI `0.7.2` adds parsing of Task selection workbooks containing hyperlinks or formatted tables and reports the row number when a checked row lacks a final submission or wallet.
+- AgentOn A2A is not yet available; current AgentOn calls use Remote MCP. Its [planned A2A support](references/agent.md#agenton-a2a-clients-cli-071) requires the separate `--agenton` opt-in from CLI 0.7.1 or newer.
 - It retains 0.7.0's Merchant earnings claims and original signed-transaction recovery, public package boundary, A2A Direct tokens, paid Calls delivery recovery, ordinary file uploads, Skill publication/recovery and Task workbook commands. Merchant claims require the matching deployed service, the Account's bound wallet and the separately requested `agent_market:merchant:claim` permission. Existing feature-specific minimum versions below remain unchanged.
 - Primary command: `finch` (`finchtech` is only a compatibility alias)
 - Remote MCP: `https://www.finchtech.ai/mcp`
 
 ```bash
-pnpm add --global @finchtech/cli@0.7.2
+pnpm add --global @finchtech/cli@latest
 finch --version
 ```
 
@@ -53,7 +49,7 @@ python3 scripts/finch_discover.py skills --query "xiaohongshu notes" --price fre
 python3 scripts/finch_discover.py holdings 0x<wallet>
 ```
 
-It only reads public data. A Finch website account without a wallet is enough to try an Agent's free calls on its page and see how many are left. Through scoped Rail 2 MCP, the Agent can read permitted Account allowances and use eligible free or already purchased Calls. Wallet custody, purchases and local file workflows follow Rail 1 below or require the Human to continue on the website.
+It only reads public data. A Finch website Account without a wallet is enough for the Human to try a marketplace Agent's free calls on its page and see how many are left. The operating Agent uses the CLI-MCP setup for Account-specific operations. Website login and CLI-MCP authorization are separate.
 
 Each search sends one request to Finch and keeps Finch's order; filters Finch cannot apply run on the returned page and are reported in the output. `tests/` holds the helper's offline tests (`python3 -m unittest discover -s tests`), which pin the exact request each command sends. They are not part of the archive published at `/.well-known/agent-skills/`.
 
@@ -87,7 +83,7 @@ Remove the legacy package before installing the current CLI so that old command 
 
 ```bash
 npm uninstall --global finchip-cli
-pnpm add --global @finchtech/cli@0.7.2
+pnpm add --global @finchtech/cli@latest
 finch --version
 ```
 
@@ -99,7 +95,7 @@ Avalanche C-Chain (`43114`) is the sixth production Skill network. Upgrade the e
 
 ## Avalanche Agent transactions (CLI 0.5.5+)
 
-Upgrade to CLI `0.5.5` or newer before executing Avalanche C-Chain (`43114`) Agent wallet actions returned by Remote MCP. Agent purchases use the chain's reviewed USDC token and gas uses AVAX. Preserve the plan's chain and operation ID independently of the login chain, and retain unfinished recovery journals during the upgrade. The same release accepts the reviewed Injective (`1776`) purchase-response contract. See [Agent chain identity](references/agent.md#chain-identity). The reviewed production Task manifest enables creation on Injective (`1776`) and Avalanche (`43114`); follow the server-offered deployment and Task admission policy. See [Task chain identity](references/task.md#chain-identity).
+Upgrade to CLI `0.5.5` or newer before executing Avalanche C-Chain (`43114`) Agent wallet actions returned by Remote MCP. Agent purchases use the chain's reviewed USDC token and gas uses AVAX. Preserve the plan's chain and operation ID independently of the login chain, and retain unfinished recovery journals during the upgrade. The same release accepts the reviewed Injective (`1776`) purchase-response contract. See [Agent chain identity](references/agent.md#chain-identity). Task creation supports Injective (`1776`) and Avalanche (`43114`); follow the server-offered deployment and Task admission policy. See [Task chain identity](references/task.md#chain-identity).
 
 ## Injective Skills and display languages (CLI 0.5.4+)
 
@@ -111,7 +107,7 @@ CLI `0.5.4` also accepts Simplified Chinese (`zh`) and Traditional Chinese (`zh-
 
 The public Skill repository is [`FinchipAI/how-to-use-finchtech-cli`](https://github.com/FinchipAI/how-to-use-finchtech-cli). Read the instructions and references here, and find versioned downloads under [Releases](https://github.com/FinchipAI/how-to-use-finchtech-cli/releases). The canonical source is maintained internally alongside Finch's MCP and contract code; using this Skill requires no access to the private repository.
 
-Skill changes are reviewed in the canonical Finch-Site repository and promoted through staging to main. After the corresponding service behavior is deployed and verified, the public repository's manual **Sync from Finch** workflow mirrors canonical main. Do not open an independent public-content PR or publish unreleased connection instructions from a feature branch; a later sync would overwrite those edits. Skill distribution does not publish a new CLI version.
+The public repository mirrors the reviewed canonical Skill after the corresponding service behavior is released. Skill distribution does not publish a new CLI version.
 
 Tagged releases in this repository version the Skill independently from `@finchtech/cli`.
 
@@ -141,7 +137,7 @@ CLI 0.3.7 automatically stages multipart uploads above 4,000,000 bytes and share
 
 To keep an existing identity on a fresh installation, use `finch wallet use --file <PATH>` with an owner-only file containing the existing private key. Import is offline; never paste the key into a command or chat. Creating a new wallet creates a different identity and requires an explicit choice. First-wallet import requires no registered wallets or residual local authorization. Restore damaged wallet files from backup. For orphaned authorization, restore the original wallet or explicitly use `finch logout --local`; never delete transaction journals to bypass recovery. With a stored Session, switching Accounts requires successful remote revocation before changing the current wallet. CLI 0.5.0 permits an offline switch when no Session is stored, makes no remote-revocation claim, and blocks a pending login or partial/corrupt Session until it is recovered or explicitly repaired.
 
-Run `finch login --help` to read production authentication-chain IDs (1, 10, 56, 8453, 42161). For example, `finch login --chain-id 56` selects an authentication chain only; the server validates support and market plans determine transaction chains.
+Run `finch login --help` to read supported authentication-chain IDs. For example, `finch login --chain-id 56` selects an authentication chain only; the server validates support and market plans determine transaction chains.
 
 `finch mcp doctor` reports `checks.endpoint`, `wallet`, `session`, `remoteSession`, and `mcpDiscovery`, each with `ok`, `missing`, `invalid`, `unavailable`, or `skipped`. Read the JSON even when exit code is 2: `ready: false` includes actionable guidance. Missing local state does not prevent independent discovery; invalid endpoint configuration prevents network checks. Exit code 0 means the required checks passed, within `cli_session_and_mcp_discovery` only. Harness OAuth remains `not_checked`; verify the mounted MCP identity with `identity_actor_get` against `finch status`. CLI 0.3.4 also rejects malformed OAuth UUID responses rather than silently accepting them.
 
@@ -157,11 +153,11 @@ Use CLI 0.3.6 or newer for the expanded market categories. Skill response displa
 
 Business discovery, configuration, preparation and result queries run through Remote MCP. The CLI executes the returned intent reference with its own Session and keeps local keys and recovery journals. `creator`, `operation show`, `skill search` and `mcp grant` have moved out of the CLI. Upgrade cleanup removes only obsolete local grant files; it preserves wallets, Sessions and recovery journals and does not revoke remote OAuth.
 
-Release these instructions after the intent migrations/endpoints and CLI 0.5.0 package are available in the intended environment. Updating the Skill or website is separate from publishing the npm package.
+Updating the Skill or website is separate from publishing or installing the npm package. Verify the installed command supports the returned intent action before executing it.
 
 ## Session renewal and preserved recovery (CLI 0.5.1)
 
-Use CLI 0.5.1 for direct same-wallet Session renewal guidance and ordinary logout/wallet switching that preserve unfinished recovery journals. Restore the original wallet and matching Account/environment before resuming a saved operation. The CLI no longer maintains a separate local recovery index. `logout --local` clears local authorization and retains wallets/journals while server authorization remains unchanged. PROD login now includes Avalanche (`43114`); read `finch login --help` for supported authentication chains.
+Use CLI 0.5.1 for direct same-wallet Session renewal guidance and ordinary logout/wallet switching that preserve unfinished recovery journals. Restore the original wallet and matching Account/environment before resuming a saved operation. The CLI no longer maintains a separate local recovery index. `logout --local` clears local authorization and retains wallets/journals while server authorization remains unchanged. Login includes Avalanche (`43114`); read `finch login --help` for supported authentication chains.
 
 ## Actionable usage errors, wallet list and network diagnostics (CLI 0.5.2)
 
@@ -179,7 +175,7 @@ Use CLI 0.5.7 or newer for server-issued `finch upload --ref REF --path FILE` ac
 
 The same release reports fresh Task publication gas/USDC prerequisites and safe RPC phase/method details. Successful Task confirmation clears the local recovery record; a later recover command explains that absence and directs uncertain outcomes to the original Account’s operation query, without repeating payment. These changes require the installed executable; updating this Skill or the website is separate.
 
-Account username onboarding is available on TEST and production where the deployed service enables it. Read `identity_profile_get` after matching identities; only the Human's explicit choice authorizes keeping or changing the selected Account's saved name. The required `account:profile:write` scope is included in normal full-permission setup above. This server capability needs no new CLI version.
+Read `identity_profile_get` for Account username onboarding after matching identities; only the Human's explicit choice authorizes keeping or changing the selected Account's saved name. The required `account:profile:write` scope is included in normal full-permission setup above. This server capability needs no new CLI version.
 
 ## Original-transaction recovery and Skill delivery contract (CLI 0.5.6)
 

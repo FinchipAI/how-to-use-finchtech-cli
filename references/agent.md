@@ -1,18 +1,16 @@
 # Agent Market
 
-## Authority Rail
+## Account authority
 
-Rail 2 supports granted account reads, free allowances, existing purchased Calls and non-signing configuration. Runtime addresses and Direct contracts require agent_market:merchant:configuration:write; merchant:write alone is insufficient. Protected credential setup/delivery, buying, publishing, retiring and earnings signatures require the Human on the website. Preserve exact paid consent and original recovery.
-
-The CLI commands below apply to Rail 1. Never borrow a CLI wallet under Rail 2. Explain the relevant boundary in the Human's language.
+For the Rail 1 workflows below, use the current CLI-backed MCP connection with the same verified Account and wallet. Runtime addresses and Direct contracts require `agent_market:merchant:configuration:write`; `merchant:write` alone is insufficient. Preserve exact paid consent and original recovery. Explain the relevant custody and permission boundary to the Human before acting.
 
 When a returned Agent avatar or input-file action uses `finch upload --ref REF --path FILE`, require CLI 0.5.7 or newer and the matching deployed server capability. Keep the returned reference, original file and Account for recovery; uploading is separate from saving a listing or invoking an Agent. These upload requirements do not change the older wallet-action minimums below.
 
 ## Chain identity
 
-Treat each Agent deployment as chain-scoped. PROD plans can use Base (`8453`), Injective EVM (`1776`) or Avalanche C-Chain (`43114`); TEST uses its reviewed Base Sepolia deployment (`84532`). Preserve the exact chain, deployment and operation ID returned by Remote MCP through preparation, signing, transaction submission, confirmation and recovery. Never select a chain from the login profile or from a contract address alone.
+Treat each Agent deployment as chain-scoped. Plans can use Base (`8453`), Injective EVM (`1776`) or Avalanche C-Chain (`43114`). Preserve the exact chain, deployment and operation ID returned by Remote MCP through preparation, signing, transaction submission, confirmation and recovery. Never select a chain from the login profile or from a contract address alone.
 
-Before an Avalanche Agent wallet action, require `finch --version` to report CLI `0.5.5` or newer. Older executables can reject an otherwise valid plan before reaching RPC or reject the non-Base purchase response. Upgrade while retaining wallet and recovery material. Agent purchases use the chain's reviewed USDC token; Avalanche gas uses AVAX and Injective gas uses INJ. A successful upgrade does not authorize a purchase or replace the user's approval of a concrete signing request. Task creation is separately enabled for Injective and Avalanche in the reviewed production manifest; follow the server-offered deployment and [Task admission](task.md#chain-identity). After an uncertain submission, re-read the same operation and use its returned recovery action instead of starting another purchase.
+Before an Avalanche Agent wallet action, require `finch --version` to report CLI `0.5.5` or newer. Older executables can reject an otherwise valid plan before reaching RPC or reject the non-Base purchase response. Upgrade while retaining wallet and recovery material. Agent purchases use the chain's reviewed USDC token; Avalanche gas uses AVAX and Injective gas uses INJ. A successful upgrade does not authorize a purchase or replace the user's approval of a concrete signing request. Task creation separately supports Injective and Avalanche; follow the server-offered deployment and [Task admission](task.md#chain-identity). After an uncertain submission, re-read the same operation and use its returned recovery action instead of starting another purchase.
 
 ## Creator
 
@@ -192,7 +190,7 @@ Claims need the separately requested `agent_market:merchant:claim` permission, t
 
 ### AgentOn A2A clients (CLI 0.7.1+)
 
-AgentOn A2A is enabled on TEST and closed in production. CLI 0.7.1 adds the separate opt-in `finch a2a token --agenton`; the previously published 0.7.0 and earlier packages do not include it. Until official npm publication is verified, use an approved candidate artifact. Check `finch --version`, require `finch a2a token --help` to show `--agenton`, and verify the selected environment's deployed Card advertises the mode before configuring the client.
+AgentOn A2A is not yet available. Use Remote MCP for current AgentOn calls. Explain the following planned usage only when the Human asks about this channel; do not issue a token or configure it now. Its CLI support requires 0.7.1 or newer with the separate opt-in `finch a2a token --agenton`.
 
 Use the same verified CLI Account, wallet and environment as the CLI-MCP workflow below. AgentOn credentials are saved separately from Direct-only credentials and carry the explicit AgentOn invoke scope. CLI-MCP handles discovery and Calls purchases; the token authorizes A2A calls and result access, while server eligibility decides free or purchased Calls admission. Issuing it does not buy Calls or confirm paid use.
 

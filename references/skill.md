@@ -1,20 +1,18 @@
 # Skill Market
 
-## Authority Rail
+## Account authority
 
-Rail 2 supports public discovery and permitted non-signing account/presentation reads and edits. Wallet ownership reads require a real bound wallet. Local packaging, protected delivery, uploads, purchases/conversions and publication signatures require the Human on the website.
-
-The CLI commands below apply to Rail 1. Never borrow a CLI wallet under Rail 2. Explain the relevant boundary in the Human's language.
+For the Rail 1 workflows below, use the current CLI-backed MCP connection with the same verified Account and wallet for signed-in work. Explain the relevant local packaging, delivery and wallet-custody boundary to the Human before acting.
 
 Source shape and content protection are independent choices. A Creator may publish one file or one directory using `plaintext`, `finchip_v2`, or `lit` when the selected deployment supports that mode. Never substitute a GitHub or arbitrary IPFS URL for a new local package.
 
 ## Current Skill gateway (CLI 0.5.6+)
 
-Require `finch --version` to report CLI 0.5.6 or newer for Skill publication, version updates and delivery with the manifest/envelope gateway. Install the current `pnpm add --global @finchtech/cli@0.5.7` while retaining the original wallet, Session and recovery journals. Older feature minima below describe when those capabilities were introduced; this current gateway requirement takes precedence for these three actions. CLI 0.5.6 also supplies the original-transaction buyer recovery below.
+Require `finch --version` to report CLI 0.5.6 or newer for Skill publication, version updates and delivery with the manifest/envelope gateway. When an upgrade is needed and approved, install the latest official npm release with `pnpm add --global @finchtech/cli@latest`, retaining the original wallet, Session and recovery journals. Older feature minima below describe when those capabilities were introduced; this current gateway requirement takes precedence for these three actions. CLI 0.5.6 also supplies the original-transaction buyer recovery below.
 
 ## Session wallet intent handoff
 
-With CLI 0.5.1 or newer, whose installed help supports `--intent`, pass `walletIntent.intentId` from MCP preparation to the corresponding `finch skill` local command. Purchase, conversion, price/supply, publication/version, cover upload and delivery use this immutable reference. `--from-file` carries the reference only; the CLI fetches authoritative preparation bytes using its Session. Deploy the intent migrations/endpoints and release CLI 0.5.0 before using this handoff. Updating this Skill does not update the executable.
+With CLI 0.5.1 or newer, whose installed help supports `--intent`, pass `walletIntent.intentId` from MCP preparation to the corresponding `finch skill` local command. Purchase, conversion, price/supply, publication/version, cover upload and delivery use this immutable reference. `--from-file` carries the reference only; the CLI fetches authoritative preparation bytes using its Session. Updating this Skill does not update the executable.
 
 Wallet actions must not create or read MCP business grants. Business reads and preparation remain in the Harness's Remote MCP connection. The CLI handles local files, encryption and private material, and reconstructs/simulates/signs the prepared call. Updated purchase/conversion commands persist the original signed bytes, hash and nonce before broadcast; other actions retain their own checkpoint rules. Read business results through MCP after wallet confirmation. For an unexecuted old plan without a reference or an existing transaction, prepare again through MCP; never add a fabricated reference.
 
@@ -26,7 +24,7 @@ Require CLI 0.3.8 or newer before these workflows. All downloads, including plai
 
 For a single local `.zip`, request a `file` source plan and pass the ZIP path to the returned `finch skill publish-submit` or `finch skill version-submit` action. The CLI expands it before filtering and primary-Markdown hashing. ZIP files inside a directory remain ordinary assets. Include `SKILL.md`, `README.md`, or one unambiguous root Markdown document with valid UTF-8. Imports accept stored/DEFLATE ZIPs up to 30 MiB compressed and expanded and at most 1024 entries; unsafe paths, symlinks, encrypted ZIPs, ZIP64, conflicts, and corrupt content are rejected. The final package must also fit 30 MiB including metadata and encryption overhead, so a source at the import ceiling may still be too large after packaging. Correct the source rather than bypassing validation.
 
-New Skill identities use a SkillRoot commitment; historical identities retain ZIP-hash updates. Pass the user's optional summary unchanged during preparation; omission means an empty summary. Let the CLI calculate commitments and preserve its uploaded bytes and journal when resuming a publication.
+New Skill identities use a SkillRoot commitment; historical identities retain ZIP-hash updates. Collect the Human's required nonblank summary and pass it unchanged during preparation. Let the CLI calculate commitments and preserve its uploaded bytes and journal when resuming a publication.
 
 Protected Finch-managed and Lit downloads use Oracle V2 grants sealed to a temporary local device key. Let `finch skill download` perform the request, verification, and local decryption; never request or expose a bare content key. The CLI verifies the SkillRoot and every file, or the historical plaintext ZIP hash, before writing an ordinary ZIP. It retains historical package support. Authorized recipients can still copy decrypted content.
 
@@ -38,13 +36,13 @@ Finch-managed publication key requests carry a signed timestamp and are consumed
 
 ## Chain identity
 
-Every concrete Skill is identified by `(chainId, skillId[, version])`. PROD discovery may return Ethereum `1`, Optimism `10`, BNB Smart Chain `56`, Base `8453`, Arbitrum `42161`, Avalanche C-Chain `43114`, and Injective EVM `1776` records in one result set. Preserve the returned `chainId` through detail, delivery, purchase, conversion, publication/version preparation, Manage, confirmation, recovery, and every CLI local action. Never infer it from the CLI login profile, a contract address, or a previous result, and never retry a missing-chain request against Base: Ethereum/Optimism and BNB/Arbitrum reuse contract addresses, and Avalanche's SkillToken address is also Arbitrum's RevenueRight address.
+Every concrete Skill is identified by `(chainId, skillId[, version])`. Discovery may return Ethereum `1`, Optimism `10`, BNB Smart Chain `56`, Base `8453`, Arbitrum `42161`, Avalanche C-Chain `43114`, and Injective EVM `1776` records in one result set. Preserve the returned `chainId` through detail, delivery, purchase, conversion, publication/version preparation, Manage, confirmation, recovery, and every CLI local action. Never infer it from the CLI login profile, a contract address, or a previous result, and never retry a missing-chain request against Base: Ethereum/Optimism and BNB/Arbitrum reuse contract addresses, and Avalanche's SkillToken address is also Arbitrum's RevenueRight address.
 
-Before any Avalanche custody action, verify `finch --version` reports CLI `0.5.1` or newer; CLI `0.4.0` cannot execute plans for `43114`. Request an upgrade before executing the plan when this requirement is unmet. Avalanche prices and gas use AVAX. CLI 0.5.1 includes Avalanche in PROD authentication; select a supported chain from `finch login --help`, then preserve the exact chain in the business plan. A Browser wallet on Avalanche authenticates on Avalanche with the current PROD server.
+Before any Avalanche custody action, verify `finch --version` reports CLI `0.5.1` or newer; CLI `0.4.0` cannot execute plans for `43114`. Request an upgrade before executing the plan when this requirement is unmet. Avalanche prices and gas use AVAX. CLI 0.5.1 includes Avalanche authentication; select a supported chain from `finch login --help`, then preserve the exact chain in the business plan. A Browser wallet on Avalanche authenticates on Avalanche with the current server.
 
 Before an Injective Skill custody action, require CLI `0.5.4` or newer. Older executables can reject a valid `1776` plan before reaching RPC. Upgrade the executable, retain its existing recovery material, and use the same exact-chain plan or documented recovery action. Injective Skill prices and gas use INJ.
 
-The Remote MCP plan is the market-chain authority. Finch CLI selects the source-controlled chain definition, contract authority, envelope tag, and public RPC for that exact plan chain. Do not set `FINCH_ENVIRONMENT`, `FINCHTECH_RPC_URL_<chainId>`, or `FINCH_RPC_URL_<chainId>`; installed CLI ignores them. The only optional endpoint override is the protected profile installed by the TEST Skill.
+The Remote MCP plan is the market-chain authority. Finch CLI selects its reviewed chain definition, contract authority, envelope tag and public RPC for that exact plan chain. Use the official CLI defaults; custom environment or RPC variables do not select a market chain. Preserve the original configured origin and exact returned plan when recovering an operation.
 
 ## Creator
 

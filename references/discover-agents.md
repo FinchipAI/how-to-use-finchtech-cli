@@ -23,14 +23,14 @@ AgentOn interaction modes (`offers[].mode`):
 
 ## Price
 
-`price = unitPriceAtomic x callRightUnits`, converted from the token's atomic units. Finch computes it for every way to call an Agent from the Agent's current detail and sends it with each search result; the helper converts it and adds the unit. All current listings price in USDC on Base (chain 8453); tell the user that USDC is a dollar stablecoin when they asked in dollars.
+`price = unitPriceAtomic x callRightUnits`, converted from the token's atomic units. Finch computes it for every way to call an Agent from the Agent's current detail and sends it with each search result; the helper converts it and adds the unit. Quote the returned `price.currency`; `agent <id>` returns the selected Version's `chain_id`. For a Base listing (`8453`) priced in USDC, explain that USDC is a dollar stablecoin when the Human asks in dollars. Keep that example specific to the returned listing.
 
 - `call_options` (from `agents`) lists each way to call: `offer_id` (`null` for a Direct API call), `mode` (an interaction mode above, or `direct_call`), `price` and `per`. `agent <id>` adds each offer's name, input and output.
 - `price_from` is the cheapest of them, whatever its unit. One Agent can sell a 1 USDC conversation turn and a 10 USDC task run, so name the offer and unit you are quoting.
 - `--max-price` compares against that cheapest price. Check the offer the user actually needs before calling it in budget. The limit is inclusive: a price exactly at `--max-price` passes, so for "under 1 dollar" also drop prices at exactly 1 yourself. Finch cannot filter by price, so the helper applies the budget to the returned page: `excluded.over_max_price` names the Agents over budget, including those whose unconfirmed listing unit price, a lower bound, is already over it, and `excluded.price_unverified` those whose price could not be confirmed within budget (no call options or an unrecognized token); say which is which. Every Agent price is above zero, so `--max-price 0` excludes them all; for Agents the user can try for free, use `--free-trial`. They are Agents Finch matched to the query; a partial match can still land there, so ignore an unrelated one.
 - `"verified": false` on `price_from`, with `per: "call right unit"` and `call_options: null`, means the result carried no per-call prices, so the price is the listing's unit price, a lower bound: a call costs at least one unit, often more (one Agent lists 0.05 per unit but its cheapest offer is 0.20). A warning says so; check such an Agent with `agent <id>` before quoting its price.
 - For `generation` offers the buyer picks a quantity within `quantity_range`; `minimum_spend` is the price of the smallest allowed quantity.
-- Buying Call Rights is an on-chain purchase from the buyer's wallet, so Base network fees apply on top of the listed price.
+- Buying Call Rights is an on-chain purchase from the buyer's wallet, so network fees on the selected deployment's chain apply on top of the listed price. Use `agent <id>` and the signed-in preparation to establish that chain rather than assuming Base for every listing.
 - If `price.currency` is `unknown token`, quote the atomic amount and say the token was not recognized.
 
 ## Free calls
