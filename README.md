@@ -18,7 +18,7 @@ If the current host cannot safely run CLI and retain its protected state, explai
 
 - CLI package: `@finchtech/cli`
 - Install the latest official npm release and verify `finch --version` against the feature minimum needed for the request. CLI `0.7.2` adds parsing of Task selection workbooks containing hyperlinks or formatted tables and reports the row number when a checked row lacks a final submission or wallet.
-- AgentOn A2A is not yet available; current AgentOn calls use Remote MCP. Its [planned A2A support](references/agent.md#agenton-a2a-clients-cli-071) requires the separate `--agenton` opt-in from CLI 0.7.1 or newer.
+- [AgentOn A2A](references/agent.md#agenton-a2a-clients-cli-071) uses the separate `--agenton` opt-in from CLI 0.7.1 or newer for Offers with a live Agent Card. Remote MCP remains the discovery and purchase path.
 - It retains 0.7.0's Merchant earnings claims and original signed-transaction recovery, public package boundary, A2A Direct tokens, paid Calls delivery recovery, ordinary file uploads, Skill publication/recovery and Task workbook commands. Merchant claims require the matching deployed service, the Account's bound wallet and the separately requested `agent_market:merchant:claim` permission. Existing feature-specific minimum versions below remain unchanged.
 - Primary command: `finch` (`finchtech` is only a compatibility alias)
 - Remote MCP: `https://www.finchtech.ai/mcp`
@@ -32,7 +32,7 @@ CLI 0.5.0 supports new SkillRoot publications and encrypted downloads, including
 
 ## A2A Direct clients (CLI 0.6.0+)
 
-Remote MCP remains the first discovery, purchase and management path. An A2A 1.0 JSON-RPC client can invoke an active Direct service Version and read its own results after normal CLI login and `finch a2a token`. It requires CLI 0.6.0 or newer and the matching deployed service. Use the returned private bearer file only for the exact same-origin Finch A2A interface; never print or share it. A2A uses eligible free calls first, then already purchased Calls; it does not buy Calls or automatically approve paid use. AgentOn continuation, cancel, streaming and push are unsupported. Read [A2A Direct setup and recovery](references/agent.md#a2a-direct-clients-cli-060) before configuring a client. Updating this Skill does not upgrade the installed CLI.
+Remote MCP remains the first discovery, purchase and management path. An A2A 1.0 JSON-RPC client can invoke an active Direct service Version and read its own results after normal CLI login and `finch a2a token`. It requires CLI 0.6.0 or newer and the matching deployed service. Use the returned private bearer file only for the exact same-origin Finch A2A interface; never print or share it. A2A uses eligible free calls first, then already purchased Calls; it does not buy Calls or automatically approve paid use. Direct Tasks do not accept supplemental input; cancel, streaming and push are unsupported. Read [A2A Direct setup and recovery](references/agent.md#a2a-direct-clients-cli-060) before configuring a client. Updating this Skill does not upgrade the installed CLI.
 
 ## Paid Calls delivery recovery (CLI 0.6.0+)
 
