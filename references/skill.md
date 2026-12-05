@@ -2,11 +2,17 @@
 
 ## Account authority
 
-For the Rail 1 workflows below, use the current CLI-backed MCP connection with the same verified Account and wallet for signed-in work. Explain the relevant local packaging, delivery and wallet-custody boundary to the Human before acting.
+Use the [selected Account and verified Rail](../SKILL.md#choose-the-account-and-runtime). Ordinary Skill discovery, management reads and supported presentation/document edits use mounted MCP tools with their required scopes. Human OAuth needs native consent for missing Buyer or Creator permissions; discovery's default scope does not authorize writes.
+
+On `HUMAN_ACTION_REQUIRED`, follow [website continuation](../SKILL.md#human-permissions-and-website-continuation) to the same Human Account's Skill dashboard, locate the original chain/Skill/version or operation, and complete its supported website action. Read that original state through MCP afterward. Website delivery has its own supported content modes; local package encryption/decryption and CLI-authenticated delivery below retain their limits. Explain an unavailable website capability without moving the Human into a different CLI Account.
+
+The CLI publication, wallet, package and delivery commands below apply to Rail 1 with the same verified Account and wallet. Explain the local material and custody boundary before those actions.
 
 Source shape and content protection are independent choices. A Creator may publish one file or one directory using `plaintext`, `finchip_v2`, or `lit` when the selected deployment supports that mode. Never substitute a GitHub or arbitrary IPFS URL for a new local package.
 
 ## Current Skill gateway (CLI 0.5.6+)
+
+This and the CLI handoff, publication and delivery sections below describe Rail 1 local execution. Human OAuth uses the Account authority branch above.
 
 Require `finch --version` to report CLI 0.5.6 or newer for Skill publication, version updates and delivery with the manifest/envelope gateway. When an upgrade is needed and approved, install the latest official npm release with `pnpm add --global @finchtech/cli@latest`, retaining the original wallet, Session and recovery journals. Older feature minima below describe when those capabilities were introduced; this current gateway requirement takes precedence for these three actions. CLI 0.5.6 also supplies the original-transaction buyer recovery below.
 
@@ -97,7 +103,7 @@ A Skill's detail page lists up to 12 Related Skills chosen by its owner. Set the
 
 ## Buyer
 
-Use `skill_market:discover` and `skill_market:buyer:write` as needed.
+Use `skill_market:discover` and `skill_market:buyer:write` as needed. Human OAuth uses the supported website purchase/delivery continuation and then reads the original holding/version through MCP. The local purchase and download steps below apply to Rail 1.
 
 1. Search or list, then inspect the exact Skill ID and version, owner, price, supply, content mode, package hash, presentation, and delivery terms.
 2. Verify the intended Account with `identity_actor_get` and `finch status`. Download `plaintext` content through the official delivery plan while logged in, without purchasing. For protected content, prepare purchase through MCP, call `identity_actor_get`, require exact equality with `finch status`, show the transaction summary for approval, and run the exact `finch skill purchase-submit` action. The updated command validates `signingAuthority` and the exact call, persists its original signed bytes/hash/nonce before broadcasting, then waits for the receipt and asks the server to confirm it.
