@@ -877,7 +877,7 @@ def cmd_tasks(client: Client, args) -> dict:
         "next_page": args.page + 1 if result.get("hasMore") else None,
         "tasks": summaries,
         "warnings": warnings,
-        "notes": ["Anonymous Task visibility is region-filtered by the caller's network location; "
+        "notes": ["Anonymous Task discovery does not establish participation eligibility; "
                   "a signed-in user in another region may see a different list."],
     }
     if data["post_filters"]:

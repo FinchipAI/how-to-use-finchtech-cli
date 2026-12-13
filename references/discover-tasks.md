@@ -58,7 +58,7 @@ Only `fcfs_realtime` pays without a draw or a review. Say so when the user asks 
 
 `can_join_now` is `false` when any `blockers` entry applies: the Task is not open, has not started, is past its deadline, is restricted in the lookup's region, has reached its submitter cap, has no winner slots left, or has an empty pool. It is `null` when nothing blocks but something could not be confirmed, listed in `unknowns` (an unreadable deadline or unreported winner slots); never present `null` as yes. A requester can never join their own Task. Join and submit can also be paused by Finch operators; the signed-in join in [task.md](task.md) reports that.
 
-Region: anonymous visibility and `regionParticipationRestricted` reflect the network location where the helper ran, not necessarily the environment where participation will occur. The helper cannot report that location, so say the result applies to wherever the lookup ran; the participating Account's signed-in view in the intended execution environment decides.
+Anonymous Task discovery does not establish participation eligibility. The intended Finch Account's authenticated response in the participation environment decides. Respect `REGION_RESTRICTED`: explain that the current region does not support participating in this Task and stop the affected action. A public result or readable historical record is not participation permission.
 
 ## Caution flags
 
