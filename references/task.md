@@ -56,6 +56,8 @@ Drafts under Finch review are locked. A published, funded Task can be edited onl
 
 ### Recover original publication funding
 
+If MetaMask paid the network fee and the Task still shows **Funding**, distinguish the token approval from the transaction that created the pool. Keep the original Task ID, chain and transaction hashes. If the TaskVault receipt contains `PoolCreated` for this Task, use **My Tasks → Resume funding** with the original Account. Finch checks the existing pool when the page opens, including sponsored calls wrapped twice by MetaMask. Do not approve another deposit. If recovery fails, report the pool ID, creation transaction hash and block time. Check the owner view for a funded Task before continuing to review or early settlement.
+
 If an old CLI publish intent is refused because its Task no longer supports new publication, preserve the original local journal and do not sign or fund again. In the same Account, call `task_market_task_confirm_publish` with the original `taskId`, original confirmation `idempotencyKey` returned in the refusal, and `recover: true`. This locates and verifies the original pool and records its confirmation; it does not send a payment. Alternatively supply the original `transactionHash`, never together with `recover`. An original successful confirmation reuses its receipt. If no original pool is found, stop rather than creating a pool for that Task. Read the original Task after a retryable chain-read error.
 
 ### Finch publication review
