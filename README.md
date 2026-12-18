@@ -23,7 +23,7 @@ The CLI installation and version notes below apply to Rail 1 local actions. Huma
 - CLI package: `@finchtech/cli`
 - Install the latest official npm release and verify `finch --version` against the feature minimum needed for the request. CLI `0.7.2` adds parsing of Task selection workbooks containing hyperlinks or formatted tables and reports the row number when a checked row lacks a final submission or wallet.
 - [AgentOn A2A](references/agent.md#agenton-a2a-clients-cli-071) uses the separate `--agenton` opt-in from CLI 0.7.1 or newer for Offers with a live Agent Card. Remote MCP remains the discovery and purchase path.
-- It retains 0.7.0's Merchant earnings claims and original signed-transaction recovery, public package boundary, A2A Direct tokens, paid Calls delivery recovery, ordinary file uploads, Skill publication/recovery and Task workbook commands. Merchant claims require the matching deployed service, the Account's bound wallet and the separately requested `agent_market:merchant:claim` permission. Existing feature-specific minimum versions below remain unchanged.
+- It retains 0.7.0's Merchant earnings claims and original signed-transaction recovery, A2A Direct tokens, paid Calls delivery recovery, ordinary file uploads, Skill publication/recovery and Task workbook commands. Merchant claims require the Account's bound wallet and the separately requested `agent_market:merchant:claim` permission. Existing feature-specific minimum versions below remain unchanged.
 - Primary command: `finch` (`finchtech` is only a compatibility alias)
 - Remote MCP: `https://www.finchtech.ai/mcp`
 
@@ -36,11 +36,11 @@ CLI 0.5.0 supports new SkillRoot publications and encrypted downloads, including
 
 ## A2A Direct clients (CLI 0.6.0+)
 
-Remote MCP remains the first discovery, purchase and management path. An A2A 1.0 JSON-RPC client can invoke an active Direct service Version and read its own results after normal CLI login and `finch a2a token`. It requires CLI 0.6.0 or newer and the matching deployed service. Use the returned private bearer file only for the exact same-origin Finch A2A interface; never print or share it. A2A uses eligible free calls first, then already purchased Calls; it does not buy Calls or automatically approve paid use. Direct Tasks do not accept supplemental input; cancel, streaming and push are unsupported. Read [A2A Direct setup and recovery](references/agent.md#a2a-direct-clients-cli-060) before configuring a client. Updating this Skill does not upgrade the installed CLI.
+Remote MCP remains the first discovery, purchase and management path. An A2A 1.0 JSON-RPC client can invoke an active Direct service Version and read its own results after normal CLI login and `finch a2a token`. It requires CLI 0.6.0 or newer. Use the returned private bearer file only for the exact same-origin Finch A2A interface; never print or share it. A2A uses eligible free calls first, then already purchased Calls; it does not buy Calls or automatically approve paid use. Direct Tasks do not accept supplemental input; cancel, streaming and push are unsupported. Read [A2A Direct setup and recovery](references/agent.md#a2a-direct-clients-cli-060) before configuring a client. Updating this Skill does not upgrade the installed CLI.
 
 ## Paid Calls delivery recovery (CLI 0.6.0+)
 
-When a verified Agent payment is saved but Calls delivery is still processing, the CLI keeps the original order, payment hash and recovery journal. It distinguishes delivered Calls from processing, support required and existing refund states. Recover that same order rather than paying again; these states require CLI 0.6.0 or newer and the matching deployed service. See [Paid Calls recovery](references/agent.md#paid-calls-delivery-recovery-cli-060). A pending state does not promise an automatic refund.
+When a verified Agent payment is saved but Calls delivery is still processing, the CLI keeps the original order, payment hash and recovery journal. It distinguishes delivered Calls from processing, support required and existing refund states. Recover that same order rather than paying again; these states require CLI 0.6.0 or newer. See [Paid Calls recovery](references/agent.md#paid-calls-delivery-recovery-cli-060). A pending state does not promise an automatic refund.
 
 ## No sign-in discovery
 
@@ -77,7 +77,7 @@ Other Harnesses install the same directory under their own Skill root, for examp
 
 ## Authenticated downloads (CLI 0.3.8+)
 
-The CLI Skill download workflow requires an active CLI login, including plaintext packages that need no purchase or holding. CLI 0.3.8 sends the Session bearer to the official delivery gateway and acknowledges the verified download before saving the file. Upgrade the executable as well as this Skill; follow [delivery and recovery](references/skill.md) if authentication or acknowledgement fails.
+The CLI Skill download workflow requires an active CLI login, including plaintext packages that need no purchase or holding. Use CLI 0.5.6 or newer to verify and save the download. Upgrade the executable as well as this Skill; follow [delivery and recovery](references/skill.md) if authentication or acknowledgement fails.
 
 ## Legacy FinChip CLI
 
@@ -91,31 +91,27 @@ pnpm add --global @finchtech/cli@latest
 finch --version
 ```
 
-The historical Skill repository remains available only as a migration notice and audit record: [`FinchipAI/how-to-use-finchip-cli`](https://github.com/FinchipAI/how-to-use-finchip-cli).
+For current installation instructions, use [`FinchipAI/how-to-use-finchtech-cli`](https://github.com/FinchipAI/how-to-use-finchtech-cli).
 
 ## Avalanche Skill network (CLI 0.4.1+)
 
-Avalanche C-Chain (`43114`) is the sixth production Skill network. Upgrade the executable to CLI `0.5.0` or newer before creating, acquiring, or managing an Avalanche Skill. Prices and gas use AVAX; transaction chains are independent of CLI login authentication chains. Follow [chain identity](references/skill.md#chain-identity) and preserve the exact Remote MCP plan chain.
+For Avalanche C-Chain (`43114`), use CLI `0.5.1` or newer for wallet actions and `0.5.6` or newer for Skill publication, version updates and delivery. Prices and gas use AVAX; transaction chains are independent of CLI login authentication chains. Follow [chain identity](references/skill.md#chain-identity) and preserve the exact Remote MCP plan chain.
 
 ## Avalanche Agent transactions (CLI 0.5.5+)
 
-Upgrade to CLI `0.5.5` or newer before executing Avalanche C-Chain (`43114`) Agent wallet actions returned by Remote MCP. Agent purchases use the chain's reviewed USDC token and gas uses AVAX. Preserve the plan's chain and operation ID independently of the login chain, and retain unfinished recovery journals during the upgrade. The same release accepts the reviewed Injective (`1776`) purchase-response contract. See [Agent chain identity](references/agent.md#chain-identity). Task creation supports Injective (`1776`) and Avalanche (`43114`); follow the server-offered deployment and Task admission policy. See [Task chain identity](references/task.md#chain-identity).
+Upgrade to CLI `0.5.5` or newer before executing Avalanche C-Chain (`43114`) Agent wallet actions returned by Remote MCP. Agent purchases use the chain's reviewed USDC token and gas uses AVAX. Preserve the plan's chain and operation ID independently of the login chain, and retain unfinished recovery journals during the upgrade. This version also supports Agent purchases on Injective (`1776`). See [Agent chain identity](references/agent.md#chain-identity). Task creation supports Injective (`1776`) and Avalanche (`43114`); check the available networks for that Task. See [Task chain identity](references/task.md#chain-identity).
 
 ## Injective Skills and display languages (CLI 0.5.4+)
 
-Injective EVM (`1776`) is the seventh production Skill network. Use CLI `0.5.4` or newer for its publication, acquisition, management and recovery actions; prices and gas use INJ. Keep the exact chain returned by Remote MCP, independently of the login chain.
+For Injective EVM (`1776`), use CLI `0.5.4` or newer for wallet actions and `0.5.6` or newer for Skill publication, version updates and delivery. Prices and gas use INJ. Keep the exact chain returned by Remote MCP, independently of the login chain.
 
 CLI `0.5.4` also accepts Simplified Chinese (`zh`) and Traditional Chinese (`zh-TW`) publication plans. Finch translates public display text after publication; the Skill files and chain metadata remain original. Owners can edit and explicitly confirm a translation or regenerate one target language after reviewing the overwrite warning. See [Skill display languages](references/skill.md#skill-display-languages).
 
 ## Source and releases
 
-The public Skill repository is [`FinchipAI/how-to-use-finchtech-cli`](https://github.com/FinchipAI/how-to-use-finchtech-cli). Read the instructions and references here, and find versioned downloads under [Releases](https://github.com/FinchipAI/how-to-use-finchtech-cli/releases). The canonical source is maintained internally alongside Finch's MCP and contract code; using this Skill requires no access to the private repository.
+The public Skill repository is [`FinchipAI/how-to-use-finchtech-cli`](https://github.com/FinchipAI/how-to-use-finchtech-cli). Read the instructions and references here, and find versioned downloads under [Releases](https://github.com/FinchipAI/how-to-use-finchtech-cli/releases).
 
-The public repository mirrors the reviewed canonical Skill after the corresponding service behavior is released. Skill distribution does not publish a new CLI version.
-
-Tagged releases in this repository version the Skill independently from `@finchtech/cli`.
-
-The website also serves Skill resources built from its deployed maintenance source. Website resources, this public repository's versioned release, and the installed CLI can therefore have different release dates; updating one does not publish or upgrade the others.
+The Skill and `@finchtech/cli` have separate versions. After updating the Skill, use `finch --version` to check the installed CLI against the minimum for your task.
 
 ## MCP connection without a Browser (CLI 0.4.0+)
 
@@ -125,17 +121,17 @@ CLI 0.4.0 lets an Agent connect its MCP client to Finch without a Browser. `finc
 
 ## Diagnostic and interoperability fixes (CLI 0.3.9+)
 
-CLI 0.3.9 provides the following diagnostic and interoperability fixes. Upgrade the installed executable with the installation command above; a website deployment or Skill refresh alone does not deliver these fixes.
+CLI 0.3.9 provides the following diagnostic and interoperability fixes. Upgrade the installed executable with the installation command above.
 
-- `finch mcp doctor` inspects current and legacy wallet/key binding without migrating legacy files, bounds each remote read to 15 seconds, and treats client guides as informational. Its report removes `mcp.supportedClients` and retains `compatibilityManifestUrl`; `ready` still covers only CLI Session and MCP discovery, with Harness OAuth `not_checked`. Consumers should use the checks and readiness scope rather than the removed field.
+- `finch mcp doctor` inspects current and legacy wallet/key binding without changing legacy files, bounds each remote read to 15 seconds, and treats client guides as informational. Its report removes `mcp.supportedClients` and retains `compatibilityManifestUrl`; `ready` still covers only CLI Session and MCP discovery, with Harness OAuth `not_checked`. Consumers should use the checks and readiness scope rather than the removed field.
 - OAuth discovery accepts advertised capability reordering and additional capabilities while retaining resource/issuer authority. Authorization accepts registered default scopes when the request omits them, and compares callback targets, original query values and state independently of parameter order or opaque code length; explicit scopes remain checked.
 - Cover upload follows the server-prepared byte limit and accepted media types, checking actual file bytes. Task award signing accepts equivalent JSON object key order while keeping the EIP-712 field-array order, names, types and authority exact.
 
-Older CLI versions retain their historical guide checks and legacy-wallet migration behavior during doctor. A guide error does not prove the service is down or authorize replacing a wallet, clearing recovery state, or bypassing signing checks.
+Older versions of `finch mcp doctor` may change legacy wallet files and check client guides. A guide error does not prove the service is down or authorize replacing a wallet, clearing recovery state, or bypassing signing checks.
 
-CLI 0.3.7 automatically stages multipart uploads above 4,000,000 bytes and shares a 30 MiB final package limit across upload and download. It reads manifests with authorized external media and reports publication, presentation and legacy-recovery progress. Browser publishing retains its multipart limit and rejects external media. Follow [publication diagnostics and recovery](references/skill.md#publication-diagnostics-and-recovery-cli-037) before retrying; source ZIP limits do not include final metadata or encryption overhead.
+CLI 0.3.7 introduced a 30 MiB final package limit across upload and download. It reads manifests with authorized external media and reports publication, presentation and legacy-recovery progress. Browser publishing retains its multipart limit and rejects external media. Follow [publication diagnostics and recovery](references/skill.md#publication-diagnostics-and-recovery-cli-037) before retrying; source ZIP limits do not include final metadata or encryption overhead.
 
-`finch mcp doctor` checks the CLI Session and MCP discovery, not the Harness's OAuth credentials. Its `harnessOAuth.status` is `not_checked`; compare the connected MCP identity with `finch status` and use native Harness reauthorization when needed. This release does not claim to fix production intent availability, manifest availability or OAuth persistence. Updating this Skill does not upgrade the installed CLI.
+`finch mcp doctor` checks the CLI Session and MCP discovery, not the Harness's OAuth credentials. Its `harnessOAuth.status` is `not_checked`; compare the connected MCP identity with `finch status` and use native Harness reauthorization when needed.
 
 ## First wallet and partial diagnostics (CLI 0.3.4+)
 
@@ -157,7 +153,7 @@ Use CLI 0.3.6 or newer for the expanded market categories. Skill response displa
 
 Business discovery, configuration, preparation and result queries run through Remote MCP. The CLI executes the returned intent reference with its own Session and keeps local keys and recovery journals. `creator`, `operation show`, `skill search` and `mcp grant` have moved out of the CLI. Upgrade cleanup removes only obsolete local grant files; it preserves wallets, Sessions and recovery journals and does not revoke remote OAuth.
 
-Updating the Skill or website is separate from publishing or installing the npm package. Verify the installed command supports the returned intent action before executing it.
+Verify the installed command supports the returned intent action before executing it.
 
 ## Session renewal and preserved recovery (CLI 0.5.1)
 
@@ -169,22 +165,22 @@ CLI 0.5.2 replaces the generic schema message with one naming the rejected optio
 
 ## Chain-confirmed publication recovery and technical diagnostics (CLI 0.5.3)
 
-CLI 0.5.3 reconciles interrupted Skill publications and version updates against confirmed chain state, skips completed stages, and preserves the original material and wallet journal. Use the returned recovery command with the original wallet and matching Account/environment; CLI 0.5.3 purchase and conversion used receipt-only recovery; CLI 0.5.6 adds the original-transaction recovery described below. The matching gateway and publication checkpoint migration must be deployed before using this recovery.
+CLI 0.5.3 reconciles interrupted Skill publications and version updates against confirmed chain state, skips completed stages, and preserves the original material and wallet journal. Use the returned recovery command with the original wallet and matching Account/environment; CLI 0.5.3 purchase and conversion used receipt-only recovery; CLI 0.5.6 adds the original-transaction recovery described below.
 
 Connection failures, timeouts, rate limits, and invalid responses have distinct technical codes and secret-safe trace identifiers. Read the resource before retrying a write whose result is unknown. Updating this Skill does not upgrade the installed CLI; check `finch --version` and install 0.5.3 or newer for these changes.
 
 ## File uploads, Task workbooks and funding guidance (CLI 0.5.7)
 
-Use CLI 0.5.7 or newer for server-issued `finch upload --ref REF --path FILE` actions and private Task workbook export/offline selection parsing. Skill publication, version and cover commands use the same shared upload module internally, preserving generated package bytes, encryption keys and original references across recovery; continue the original Skill command with the original material. Ready uploaded bytes still need their separate business save/submit step. Task workbook selection still needs preview, explicit merchant confirmation and the existing award-sign/confirmation flow.
+Use CLI 0.5.7 or newer for server-issued `finch upload --ref REF --path FILE` actions and private Task workbook export/offline selection parsing. To resume a Skill publication, version update or cover upload, repeat the original Skill command with the original material and recovery journal. Ready uploaded bytes still need their separate business save/submit step. Task workbook selection still needs preview, explicit merchant confirmation and the existing award-sign/confirmation flow.
 
-The same release reports fresh Task publication gas/USDC prerequisites and safe RPC phase/method details. Successful Task confirmation clears the local recovery record; a later recover command explains that absence and directs uncertain outcomes to the original Account’s operation query, without repeating payment. These changes require the installed executable; updating this Skill or the website is separate.
+The same release reports fresh Task publication gas/USDC prerequisites and safe RPC phase/method details. Successful Task confirmation clears the local recovery record; a later recover command explains that absence and directs uncertain outcomes to the original Account’s operation query, without repeating payment.
 
 Read `identity_profile_get` for Account username onboarding after verifying the selected identity; only the Human's explicit choice authorizes keeping or changing the selected Account's saved name. The required `account:profile:write` scope is included in normal Rail 1 full-permission setup; Human OAuth needs it explicitly requested and approved. This server capability needs no new CLI version.
 
 ## Original-transaction recovery and Skill delivery contract (CLI 0.5.6)
 
-Use CLI 0.5.6 for the matching Skill gateway. Delivery uses `manifestURI` and `envelope`; publication/version recovery preserves existing Browser records and strictly migrates CLI v4–v7 journals to v8 without replacing their original material or repeating completed transactions. An older executable receives `SKILL_CLI_UPGRADE_REQUIRED` (HTTP 426): upgrade the executable and retry the original command. For `SKILL_DELIVERY_PLAN_REFRESH_REQUIRED` (HTTP 409), request a fresh MCP download plan for the same chain, Skill and version; no new purchase is required.
+Use CLI 0.5.6 or newer for Skill publication, version updates and delivery. Delivery uses `manifestURI` and `envelope`. Preserve your Browser recovery records and CLI journals so you can resume with the original material without repeating completed transactions. An older executable receives `SKILL_CLI_UPGRADE_REQUIRED` (HTTP 426): upgrade the executable and retry the original command. For `SKILL_DELIVERY_PLAN_REFRESH_REQUIRED` (HTTP 409), request a fresh MCP download plan for the same chain, Skill and version; no new purchase is required.
 
 CLI 0.5.6 records original signed bytes/hash/nonce before broadcasting Agent and Task money transactions and Skill purchase/conversion. If the outcome is unknown, preserve the journal and follow the exact returned recovery command. Only the CLI may verify the original transaction and replay its same saved bytes when absent; never rebuild or re-sign a payment. Old hash-only records keep their receipt/confirmation limitations. A confirmed reverted receipt is a failed transaction, with the original hash and any allowance-cleanup status retained; do not loop through another payment. See the corresponding market reference for recovery details.
 
-For Rail 1, keep the original Account, wallet and environment during upgrade and renewal. CLI login, native MCP authorization and a mounted `identity_actor_get` matching `finch status` remain separate checks. Installing this Skill does not upgrade the executable. During the announced CLI/gateway cutover window, wait until both matching artifacts are available before Skill publication, version recovery or delivery.
+For Rail 1, keep the original Account, wallet and environment during upgrade and renewal. CLI login, native MCP authorization and a mounted `identity_actor_get` matching `finch status` remain separate checks. Installing this Skill does not upgrade the executable.

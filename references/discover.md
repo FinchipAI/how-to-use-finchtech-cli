@@ -119,4 +119,4 @@ Agent, Skill and Task search share one matcher. A result needs a strict majority
 
 Agent page: `https://www.finchtech.ai/market/chips/agent-{versionId}`. Task page: `https://www.finchtech.ai/market/tasks/{id}`. Skill page: `https://www.finchtech.ai/market/chips/{slug}`.
 
-Compared on 2026-10-12, the MCP discovery tools return the same records as these endpoints, except that `task_market_task_get` omits `regionParticipationRestricted` and `agent_market_agent_reviews_list` adds the caller's review eligibility in `viewer.state`.
+Use the public Task detail to check `regionParticipationRestricted` when `task_market_task_get` omits it. For the signed-in caller’s review eligibility, read `viewer.state` from `agent_market_agent_reviews_list`.

@@ -643,7 +643,7 @@ class HoldingsCommand(unittest.TestCase):
         self.assertEqual(listed["Base"]["sync_issues"], ["history_not_backfilled"])
 
     def test_a_lagging_index_says_so(self):
-        # Production on 2026-10-18: Injective was backfilled and live, but counted 5,537 s behind.
+        # A chain with complete history and live coverage can still report delayed counts.
         lagging = self.total(1776, "Injective", indexed=False, coverageLagSeconds=5537, liveProgressLagSeconds=40)
         data = fd.cmd_holdings(self.client(**{"/api/skills/purchase-cost": self.cost([lagging])}),
                                argparse.Namespace(wallet=self.WALLET, limit=50, offset=0))
@@ -855,7 +855,7 @@ class Envelope(unittest.TestCase):
                 self.assertEqual(refused.exception.code, "INVALID_INPUT")
 
     def test_base_url_is_limited_to_finch(self):
-        for value, allowed in (("https://fixture.finchtech.ai", True), ("http://localhost:3000", True),
+        for value, allowed in (("https://fixture.finchtech.ai", True), ("http://localhost:49152", True),
                                ("https://evil.example", False), ("https://finchtech.ai.evil.com", False)):
             with self.subTest(value=value):
                 os.environ["FINCH_BASE_URL"] = value
