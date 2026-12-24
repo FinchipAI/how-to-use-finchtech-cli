@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inputs: Finch's public anonymous read APIs (www.finchtech.ai or an allowed FINCH_BASE_URL) and command-line filters.
-Outputs: One JSON envelope per run: Agents or Skills in Finch's search order, one Agent's or Skill's detail, Task summaries, or one Task's detail.
+Outputs: One JSON envelope per run: Agents or Skills in Finch's search order, one Agent's or Skill's detail, Task summaries, or one Task's detail with risk warnings, proof fields and participant-specific X requirements.
 Role: Lets the finch-market Skill find and compare Agents, reward Tasks and Skills before login; it never buys, invokes, joins, submits, downloads or signs.
 
 Each search command sends one search request and keeps Finch's order. Filters Finch cannot apply run
@@ -41,7 +41,7 @@ from decimal import Decimal, InvalidOperation
 
 SKILL = "finch-market"
 HELPER = "finch_discover"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 DESCRIPTION = "Find Agents, reward Tasks and Skills on the Finch marketplace without signing in."
 DEFAULT_BASE_URL = "https://www.finchtech.ai"
 USER_AGENT = f"{SKILL}-discover/{VERSION} (+https://www.finchtech.ai/llms.txt)"
@@ -73,9 +73,11 @@ PAYOUT_LABELS = {
     "merchant_manual": "Requester reviews entries and picks who is paid.",
     "fcfs_realtime": "Paid automatically as entries are verified, first come first served.",
     "weighted_lottery": "Winners are drawn by lottery from valid entries after the deadline.",
-    "delayed_auto_7d": "Requester reviews entries within 7 days after the deadline.",
-    "merchant_review_7d": "Requester reviews for 7 days after the deadline; entries not rejected "
-                          "are paid by the platform about 9 days after the deadline.",
+    "delayed_auto_7d": "Requester selects winners from Task start until seven days after the deadline "
+                       "unless finalized early. No automatic payouts.",
+    "merchant_review_7d": "Requester can select winners from Task start. Review normally ends seven days "
+                          "after the deadline. From day nine, Finch fills remaining slots with eligible "
+                          "pending entries in submission order. Early finalization moves these times up.",
 }
 # Goal types that predate the public goal-type catalog, labelled as the website labels them.
 GOAL_LABELS = {
@@ -577,19 +579,27 @@ def task_url(base: str, task_id: str) -> str:
     return f"{base}/market/tasks/{task_id}"
 
 
-X_GOAL_TYPES = frozenset({"x_follow", "x_retweet", "x_post"})
-X_GOAL_RE = re.compile(r"\bX (follow|retweet|post)\b")
+X_GOAL_TYPES = frozenset({"x_follow", "x_retweet", "x_post", "x_quote", "x_repost"})
+X_GOAL_RE = re.compile(r"\bX (follow|retweet|post|quote|repost)\b", re.IGNORECASE)
 
 
-def requirements_of(task: dict) -> dict:
+def requirements_of(task: dict, participant: str = "human") -> dict:
     config = task.get("extraConfig") or {}
-    # requiresTwitter is set by the website form when a step is on X, but Tasks created through
-    # the API may leave it false. The steps (detail only) decide; on list rows the goal summary,
-    # free text the creator's client wrote, can only add the requirement, never rule it out.
-    x_steps = (any(g.get("goalType") in X_GOAL_TYPES for g in task.get("goals") or [])
-               or bool(X_GOAL_RE.search(task.get("goal") or "")))
+    goals = task.get("goals") or []
+    # A list summary can mention optional steps. Prefer the published requirements on detail.
+    x_steps = (any(g.get("required", True) and g.get("goalType") in X_GOAL_TYPES for g in goals)
+               if goals else bool(X_GOAL_RE.search(task.get("goal") or "")))
+    task_x = bool(task.get("requiresTwitter")) or x_steps
+    follow = task.get("humanSubmissionRequiresXFollow")
+    if task.get("registrationOnly") is True:
+        follow = False
+    elif not isinstance(follow, bool):
+        follow = None
     needs = {
-        "x_account": bool(task.get("requiresTwitter")) or x_steps,
+        "participant": participant,
+        "task_x_account": task_x,
+        "human_submit_follow": follow,
+        "x_account": task_x or (False if participant == "independent-agent" else follow),
         "human_check": bool(task.get("requiresHuman")),
     }
     for key, label in (("minimumXFollowers", "min_x_followers"),
@@ -727,7 +737,8 @@ def entry_state(task: dict, slots: int | None, now: datetime) -> bool | None:
     return None
 
 
-def task_summary(task: dict, base: str, now: datetime, warnings: list[str] | None = None) -> dict:
+def task_summary(task: dict, base: str, now: datetime, warnings: list[str] | None = None,
+                 participant: str = "human") -> dict:
     config = task.get("extraConfig") or {}
     deadline, _ = deadline_of(task)
     start = parse_time(task.get("startAt"))
@@ -753,7 +764,8 @@ def task_summary(task: dict, base: str, now: datetime, warnings: list[str] | Non
         "opens_in": time_left(start, now) if status == "not_started" and start else None,
         "deadline": task.get("deadline"),
         "time_left": time_left(deadline, now) if status in ("open", "not_started") else None,
-        "requirements": requirements_of(task),
+        "requirements": requirements_of(task, participant),
+        "registration_only": task.get("registrationOnly"),
         "caution": cautions(task.get("title"), task.get("description"), task.get("goal")),
         "url": task_url(base, task.get("id")),
     }
@@ -800,11 +812,13 @@ def excluded_entry(summary: dict, key: str, reasons: list[str]) -> dict:
 
 def cmd_tasks(client: Client, args) -> dict:
     """One list request for one page of --limit Tasks, in Finch's order. Filters Finch cannot apply
-    run on that page; --joinable then loads the detail of each remaining candidate (at most fifty),
+    run on that page; --joinable or --no-x then loads the detail of each remaining candidate (at most fifty),
     because only the detail carries the region restriction and the steps."""
-    if args.joinable and args.limit > MAX_DETAIL_FETCHES:
+    participant = getattr(args, "participant", "human")
+    check_details = args.joinable or args.no_x
+    if check_details and args.limit > MAX_DETAIL_FETCHES:
         # Rows past the detail cap could be neither shown nor reached through next_page.
-        raise FinchError("INVALID_INPUT", f"--joinable loads every candidate's detail, at most {MAX_DETAIL_FETCHES} "
+        raise FinchError("INVALID_INPUT", f"--joinable or --no-x loads every candidate's detail, at most {MAX_DETAIL_FETCHES} "
                                           f"per run; use --limit {MAX_DETAIL_FETCHES} or less and --page for more.")
     now = now_utc()
     warnings: list[str] = []
@@ -825,10 +839,10 @@ def cmd_tasks(client: Client, args) -> dict:
     min_entry = Decimal(str(args.min_per_entry)) if args.min_per_entry is not None else None
     summaries, ruled_out_by_list, filtered_out = [], 0, 0
     for task in tasks:
-        summary = task_summary(task, client.base, now, warnings)
+        summary = task_summary(task, client.base, now, warnings, participant)
         if ((min_reward is not None and Decimal(summary["reward_pool"]["amount"] or 0) < min_reward)
                 or (min_entry is not None and Decimal(summary["reward_per_entry"] or 0) < min_entry)
-                or (args.no_x and summary["requirements"]["x_account"])):
+                or (args.no_x and participant == "human" and summary["requirements"]["human_submit_follow"] is True)):
             filtered_out += 1
             continue
         if args.joinable and summary["open_for_entries"] is False:
@@ -837,7 +851,7 @@ def cmd_tasks(client: Client, args) -> dict:
         summaries.append(summary)
 
     not_joinable, unconfirmed = [], []
-    if args.joinable:
+    if check_details:
         # The list row cannot see the region restriction or the steps; the detail can.
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
             futures = [pool.submit(client.get, f"/api/tasks/{s['task_id']}") for s in summaries]
@@ -849,13 +863,20 @@ def cmd_tasks(client: Client, args) -> dict:
                 unconfirmed.append(excluded_entry(summary, "unknowns",
                                                   [f"The Task detail could not be loaded ({exc.code})."]))
                 continue
-            requirements = requirements_of(detail)
-            if args.no_x and requirements["x_account"]:  # a step is on X though the row did not say so
+            requirements = requirements_of(detail, participant)
+            if args.no_x and requirements["x_account"] is None:
+                unconfirmed.append(excluded_entry(summary, "unknowns", ["X requirements for submission are unavailable."]))
+                continue
+            if args.no_x and requirements["x_account"]:
                 filtered_out += 1
                 continue
+            summary.update(requirements=requirements, registration_only=detail.get("registrationOnly"),
+                           caution=detail_cautions(detail, {}))
+            if not args.joinable:
+                checked.append(summary)
+                continue
             check = join_check(detail, None, now)
-            summary.update(open_for_entries=check["can_join_now"], **check,
-                           requirements=requirements, caution=detail_cautions(detail, {}))
+            summary.update(open_for_entries=check["can_join_now"], **check)
             if check["can_join_now"] is True:
                 checked.append(summary)
             elif check["can_join_now"] is None:
@@ -880,17 +901,26 @@ def cmd_tasks(client: Client, args) -> dict:
         "notes": ["Anonymous Task discovery does not establish participation eligibility; "
                   "a signed-in user in another region may see a different list."],
     }
+    if participant == "human" and any(s["requirements"]["human_submit_follow"] for s in summaries):
+        data["notes"].append("Tell the participant before starting: Tasks marked human_submit_follow require "
+                             "a linked X account following @FinchTechAI for final submission, even if they can join now.")
+    if args.no_x:
+        data["notes"].append("Only confirmed X-free results for the selected participant are included. "
+                             "Joining alone does not establish submission eligibility.")
     if data["post_filters"]:
         data["excluded_by_filters"] = filtered_out
-    if args.joinable:
-        # With --joinable these four counts plus "returned" add up to "page_items".
+    if check_details:
+        # With detail checks these four counts plus "returned" add up to "page_items".
         data["excluded_by_list_check"] = ruled_out_by_list
         data["excluded_after_detail_check"] = len(not_joinable)
         data["unconfirmed"] = len(unconfirmed)
         # Which Tasks the detail ruled out or left open, and why, so they need no extra lookup.
         data["excluded_after_detail_check_tasks"] = not_joinable
         data["unconfirmed_tasks"] = unconfirmed
-    if not summaries:
+    if not summaries and args.no_x:
+        data["hint"] = ("No confirmed match on this page. Keep --no-x when checking more pages. "
+                        "A Human may need X for final submission even when no step mentions X.")
+    elif not summaries:
         data["hint"] = ("No Task on this page matched. "
                         + ("Ask for --page next_page, loosen filters, " if data["next_page"] else "Loosen filters, ")
                         + "check --when upcoming for Tasks that open soon, or drop the keyword.")
@@ -910,22 +940,33 @@ def verification_of(kind: str | None, types: dict) -> str:
 
 
 def detail_cautions(task: dict, types: dict) -> list[dict]:
-    """Cautions over the title, description and every step, which only the Task detail has.
-    Step titles and instructions stay separate texts, so a snippet never runs one into the other."""
-    steps = [describe_goal(g, types) for g in task.get("goals") or []]
-    return cautions(task.get("title"), task.get("description"), task.get("goal"),
-                    *[text for s in steps for text in (s["title"], s["instructions"])])
+    """Scan each source separately so a snippet never runs one question into another."""
+    texts = [task.get("title"), task.get("description"), task.get("goal")]
+    for goal in task.get("goals") or []:
+        step = describe_goal(goal, types)
+        config = goal.get("config") or {}
+        texts.extend((step["title"], step["instructions"], config.get("description"),
+                      config.get("instructions"), config.get("post_instructions")))
+        for source in [config, *step.get("proof_fields", [])]:
+            questions = source.get("questions")
+            if isinstance(questions, list):
+                texts.extend(questions)
+    return cautions(*(text for text in texts if isinstance(text, str)))
 
 
 def describe_goal(goal: dict, types: dict) -> dict:
     kind = goal.get("goalType")
     meta = types.get(kind) or {}
     config = goal.get("config") or {}
-    instructions = config.get("description")
-    target = (config.get("account") or config.get("target_url") or config.get("target_tweet_url")
+    execution = goal.get("execution") or {}
+    fields = execution.get("fields")
+    instructions = execution.get("instructions") or config.get("description")
+    target = (execution.get("action_url") or config.get("account") or config.get("target_url") or config.get("target_tweet_url")
               or config.get("invite_link") or config.get("register_url"))
     if not instructions:
-        if kind == "x_follow" and config.get("account"):
+        if kind == "complete_survey":
+            instructions = "Answer each question in order."
+        elif kind == "x_follow" and config.get("account"):
             instructions = f"Follow @{config['account']} on X."
         elif kind == "x_retweet":
             action = config.get("interaction_type") or "retweet or quote"
@@ -940,16 +981,28 @@ def describe_goal(goal: dict, types: dict) -> dict:
             instructions = "Visit the link."
         elif kind == "register":
             instructions = f"Register on {config.get('platform_name') or 'the platform'}."
+    if fields is not None:
+        proof = [f["key"] for f in fields if f.get("required")]
+        verification = {"manual": "requester review", "automatic": "automatic"}.get(
+            execution.get("verification"), "unknown")
+    elif kind == "complete_survey" and config.get("template_version") == "v2.1":
+        # Older detail responses only carry the published questions.
+        proof, verification = ["answers"], "requester review"
+        fields = [{"key": "answers", "type": "array", "required": True, "questions": config.get("questions", [])}]
+    else:
+        proof = config.get("proof_types") or meta.get("proofTypes")
+        verification = verification_of(kind, types)
     return {
         "step": (goal.get("seq") or 0) + 1,
         "type": kind,
         "label": meta.get("label") or GOAL_LABELS.get(kind, kind),
         "title": goal.get("title") or config.get("custom_title"),
         "required": goal.get("required", True),
-        "instructions": clip(instructions, 4000),
+        "instructions": instructions,
         "target": target,
-        "proof": config.get("proof_types") or meta.get("proofTypes"),
-        "verification": verification_of(kind, types),
+        "proof": proof,
+        "verification": verification,
+        **({"proof_fields": fields} if fields is not None else {}),
     }
 
 
@@ -973,13 +1026,13 @@ def cmd_task(client: Client, args) -> dict:
 
     steps = [describe_goal(g, types) for g in sorted(task.get("goals") or [],
                                                        key=lambda g: g.get("seq") or 0)]
-    summary = task_summary(task, client.base, now)
+    summary = task_summary(task, client.base, now, participant=getattr(args, "participant", "human"))
     check = join_check(task, vault, now)
     summary.update({
         "open_for_entries": check["can_join_now"],
         "description": task.get("description"),
-        "steps": steps,
         "caution": detail_cautions(task, types),
+        "steps": [{**step, "instructions": clip(step["instructions"], 4000)} for step in steps],
         "winner_count": task.get("winnerCount"),
         "submitters": task.get("participantCount"),
         "submitter_cap": task.get("maxParticipants"),
@@ -988,10 +1041,17 @@ def cmd_task(client: Client, args) -> dict:
         "requester_wallet": task.get("protocolPublisherWallet"),
         "award_deadline": task.get("protocolAwardDeadline"),
         "warnings": warnings,
-        "next_step": ("To join or submit, sign in with the Finch CLI and Remote MCP as this Skill "
-                      "describes (references/task.md: task_market_task_join, then task_market_task_submit) "
-                      "or open the url. A requester cannot join their own Task."),
+        "next_step": ("Check the participant's requirements before starting. "
+                      "Use the Task page or Remote MCP with the intended Finch Account. "
+                      "A requester cannot join their own Task."),
     })
+    if summary["requirements"]["participant"] == "human":
+        follow = summary["requirements"]["human_submit_follow"]
+        if follow:
+            summary["next_step"] = ("Before starting, tell the participant that final submission requires linking X "
+                                    "and following @FinchTechAI. Joining and saving proof do not check the follow.")
+        elif follow is None:
+            summary["warnings"].append("Confirm the X requirement for final submission before recommending this Task.")
     if vault:
         chain = task.get("protocolChainId")
         tx = task.get("protocolCreateTxHash")
@@ -1417,14 +1477,17 @@ def build_parser() -> Parser:
     tasks.add_argument("--min-reward", type=float, help="Minimum total reward pool (applied to the page).")
     tasks.add_argument("--min-per-entry", type=float, help="Minimum reward per entry (applied to the page).")
     tasks.add_argument("--no-x", action="store_true",
-                       help="Exclude Tasks that need an X account (applied to the page; rechecked against the "
-                            "steps with --joinable).")
+                       help="Only Tasks with no X requirement for the selected participant. Checks details (limit 50).")
     tasks.add_argument("--joinable", action="store_true",
                        help="Only Tasks a new account can join now (applied to the page); loads each "
                             "candidate's detail.")
 
     task = commands.add_parser("task", help="Show one Task in depth.")
     task.add_argument("id", help="Task ID or Task page URL.")
+    for command in (tasks, task):
+        command.add_argument("--participant", choices=["human", "independent-agent"], default="human",
+                             help="Use human for delegated work. Independent agents act for themselves. "
+                                  "This changes discovery advice only.")
 
     skills = commands.add_parser("skills", help="Search Skills; Finch matches and orders them.")
     skills.add_argument("--query", "-q", type=search_query, help="A few topic words in one language.")

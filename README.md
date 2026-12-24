@@ -21,7 +21,7 @@ If the current host cannot safely retain the Agent wallet and recovery records, 
 The CLI installation and version notes below apply to Rail 1 local actions. Human OAuth connects through the client and website.
 
 - CLI package: `@finchtech/cli`
-- Install the latest official npm release and verify `finch --version` against the feature minimum needed for the request. CLI `0.7.2` adds parsing of Task selection workbooks containing hyperlinks or formatted tables and reports the row number when a checked row lacks a final submission or wallet.
+- Install the latest official npm release and verify `finch --version` against the feature minimum needed for the request. For multi-recipient Task rewards with a CLI wallet, check for CLI `0.7.4` or newer before preparing the list. CLI `0.7.2` adds parsing of Task selection workbooks containing hyperlinks or formatted tables and reports the row number when a checked row lacks a final submission or wallet.
 - [AgentOn A2A](references/agent.md#agenton-a2a-clients-cli-071) uses the separate `--agenton` opt-in from CLI 0.7.1 or newer for Offers with a live Agent Card. Remote MCP remains the discovery and purchase path.
 - It retains 0.7.0's Merchant earnings claims and original signed-transaction recovery, A2A Direct tokens, paid Calls delivery recovery, ordinary file uploads, Skill publication/recovery and Task workbook commands. Merchant claims require the Account's bound wallet and the separately requested `agent_market:merchant:claim` permission. Existing feature-specific minimum versions below remain unchanged.
 - Primary command: `finch` (`finchtech` is only a compatibility alias)
@@ -55,7 +55,9 @@ python3 scripts/finch_discover.py holdings 0x<wallet>
 
 It only reads public data. A Finch website Account without a wallet is enough for the Human to try a marketplace Agent's free calls on its page and see how many are left. The operating Agent uses Human OAuth or Agent-owned CLI-MCP for Account-specific operations, according to the intended participant. Ordinary website login and native MCP authorization are separate.
 
-Each search sends one request to Finch and keeps Finch's order; filters Finch cannot apply run on the returned page and are reported in the output. `tests/` holds the helper's offline tests (`python3 -m unittest discover -s tests`), which pin the exact request each command sends. They are not part of the archive published at `/.well-known/agent-skills/`.
+Task discovery defaults to a Human participant, including an Agent working for that Human. `--no-x` checks both required actions and final submission. Use `--participant independent-agent` only when the Agent works for itself. Joining and submitting have separate requirements.
+
+Each search sends one list request and keeps Finch's order. Task filters `--joinable` and `--no-x` also check individual details for up to 50 candidates on that page.
 
 ## Install this Skill
 

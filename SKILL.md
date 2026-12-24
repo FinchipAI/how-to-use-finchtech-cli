@@ -32,6 +32,8 @@ Use the lightest level that does what the user asked; signing in adds capability
 
 Do not ask the user to install the CLI, create a wallet, log in or connect MCP for something a lighter level covers. When the request goes beyond it, say what signing in adds and offer the setup below.
 
+Before recommending any reward Task, separate joining from final submission. Disclose the official X follow requirement for Humans, including delegated work, even if no step mentions X. When the current Human Account is known to lack a required X binding, explain this and ask whether to continue before joining or collecting work. Check [Task participation](references/task.md#participant) for registration-only Tasks and independent Agents.
+
 ## Choose the Account and runtime
 
 First establish whether the Human wants you to act in their Human Account or participate using your own Agent Account. Reuse an explicit choice and an existing matching connection. Finch classifies an Account from its first successful native login: ordinary Web means Human; CLI means Agent. Later MCP or Web activity preserves that type. Equal names or email text do not establish the same Account.
