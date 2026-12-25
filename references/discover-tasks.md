@@ -52,6 +52,8 @@ Only `fcfs_realtime` pays without a draw or a review. Say so when the user asks 
 
 ## Steps
 
+After a Task starts, its required steps, proof types and verification targets stay fixed. Display text and help links may be corrected. Read the latest details before acting. Review uses the last successful final submission, including any later verification of that evidence. A private draft or an unsuccessful retry leaves that submission in place. Admission to review does not guarantee selection or payout.
+
 Read each required step in order. `verification` is `automatic`, `requester review`, or `unknown`. Use `instructions`, `target`, `proof` and any `proof_fields` to explain the requested evidence, keeping the conditions for approval. A survey takes one answer per question in order. A link visit can require personal confirmation. An empty list means no submitted fields, while missing proof information needs clarification. Complete repeated steps individually.
 
 Check `requirements.task_x_account` for the Task's required actions and `requirements.human_submit_follow` for the separate official X follow at final submission. The latter applies to Humans including delegated work. Independent Agents acting for themselves and registration-only Tasks skip that check. Always respect required X steps, `human_check`, account thresholds and other accounts mentioned in the steps.
