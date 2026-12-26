@@ -41,10 +41,10 @@ Competition for paid slots is roughly `entries` against `winner_count`; say so w
 | `payout_mode` | How winners are decided |
 | --- | --- |
 | `fcfs_realtime` | Paid automatically as entries are verified, first come first served |
-| `weighted_lottery` | Lottery among valid entries after the deadline |
+| `weighted_lottery` | Finch determines final draw eligibility at settlement after the deadline. Verification alone does not guarantee entry. |
 | `merchant_manual` | The requester selects winners. Unreviewed entries receive no automatic payout. |
 | `delayed_auto_7d` | The requester selects winners. Unreviewed entries receive no automatic payout. |
-| `merchant_review_7d` | The requester selects winners. From day nine after the submission deadline, Finch fills remaining slots with eligible pending entries in submission order. |
+| `merchant_review_7d` | The requester should approve and pay chosen participants before review ends. From day nine after the submission deadline, Finch awards remaining slots in submission order only to entries that meet final eligibility requirements. |
 
 For all three requester-reviewed modes, selection starts when the Task opens and normally ends seven days after the submission deadline. Early finalization ends review immediately. Use the confirmed schedule for a finalized Task.
 

@@ -72,12 +72,14 @@ MODE_UNITS = {
 PAYOUT_LABELS = {
     "merchant_manual": "Requester reviews entries and picks who is paid.",
     "fcfs_realtime": "Paid automatically as entries are verified, first come first served.",
-    "weighted_lottery": "Winners are drawn by lottery from valid entries after the deadline.",
+    "weighted_lottery": "Finch determines final draw eligibility at settlement after the deadline. "
+                        "Verification alone does not guarantee entry.",
     "delayed_auto_7d": "Requester selects winners from Task start until seven days after the deadline "
                        "unless finalized early. No automatic payouts.",
-    "merchant_review_7d": "Requester can select winners from Task start. Review normally ends seven days "
-                          "after the deadline. From day nine, Finch fills remaining slots with eligible "
-                          "pending entries in submission order. Early finalization moves these times up.",
+    "merchant_review_7d": "The requester should approve and pay chosen participants before review ends, "
+                          "normally seven days after the deadline. From day nine, Finch checks final "
+                          "eligibility and awards remaining slots in submission order. "
+                          "Early finalization moves these times up.",
 }
 # Goal types that predate the public goal-type catalog, labelled as the website labels them.
 GOAL_LABELS = {
