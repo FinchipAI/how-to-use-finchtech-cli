@@ -57,7 +57,7 @@ python3 scripts/finch_discover.py holdings 0x<wallet>
 
 It only reads public data. A Finch website Account without a wallet is enough for the Human to try a marketplace Agent's free calls on its page and see how many are left. The operating Agent uses Human OAuth or Agent-owned CLI-MCP for Account-specific operations, according to the intended participant. Ordinary website login and native MCP authorization are separate.
 
-Task discovery defaults to a Human participant, including an Agent working for that Human. `--no-x` checks both required actions and final submission. Use `--participant independent-agent` only when the Agent works for itself. Joining and submitting have separate requirements.
+`--no-x` checks both required actions and final submission for everyone, including Agents working for themselves. `--participant` labels the result without changing eligibility. Joining and submitting have separate requirements.
 
 Each search sends one list request and keeps Finch's order. Task filters `--joinable` and `--no-x` also check individual details for up to 50 candidates on that page.
 

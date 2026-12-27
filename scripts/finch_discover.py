@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inputs: Finch's public anonymous read APIs (www.finchtech.ai or an allowed FINCH_BASE_URL) and command-line filters.
-Outputs: One JSON envelope per run: Agents or Skills in Finch's search order, one Agent's or Skill's detail, Task summaries, or one Task's detail with risk warnings, proof fields and participant-specific X requirements.
+Outputs: One JSON envelope per run: Agents or Skills in Finch's search order, one Agent's or Skill's detail, Task summaries, or one Task's detail with risk warnings, proof fields and X requirements for final submission.
 Role: Lets the finch-market Skill find and compare Agents, reward Tasks and Skills before login; it never buys, invokes, joins, submits, downloads or signs.
 
 Each search command sends one search request and keeps Finch's order. Filters Finch cannot apply run
@@ -601,7 +601,7 @@ def requirements_of(task: dict, participant: str = "human") -> dict:
         "participant": participant,
         "task_x_account": task_x,
         "human_submit_follow": follow,
-        "x_account": task_x or (False if participant == "independent-agent" else follow),
+        "x_account": task_x or follow,
         "human_check": bool(task.get("requiresHuman")),
     }
     for key, label in (("minimumXFollowers", "min_x_followers"),
@@ -844,7 +844,7 @@ def cmd_tasks(client: Client, args) -> dict:
         summary = task_summary(task, client.base, now, warnings, participant)
         if ((min_reward is not None and Decimal(summary["reward_pool"]["amount"] or 0) < min_reward)
                 or (min_entry is not None and Decimal(summary["reward_per_entry"] or 0) < min_entry)
-                or (args.no_x and participant == "human" and summary["requirements"]["human_submit_follow"] is True)):
+                or (args.no_x and summary["requirements"]["human_submit_follow"] is True)):
             filtered_out += 1
             continue
         if args.joinable and summary["open_for_entries"] is False:
@@ -903,7 +903,7 @@ def cmd_tasks(client: Client, args) -> dict:
         "notes": ["Anonymous Task discovery does not establish participation eligibility; "
                   "a signed-in user in another region may see a different list."],
     }
-    if participant == "human" and any(s["requirements"]["human_submit_follow"] for s in summaries):
+    if any(s["requirements"]["human_submit_follow"] for s in summaries):
         data["notes"].append("Tell the participant before starting: Tasks marked human_submit_follow require "
                              "a linked X account following @FinchTechAI for final submission, even if they can join now.")
     if args.no_x:
@@ -1047,13 +1047,12 @@ def cmd_task(client: Client, args) -> dict:
                       "Use the Task page or Remote MCP with the intended Finch Account. "
                       "A requester cannot join their own Task."),
     })
-    if summary["requirements"]["participant"] == "human":
-        follow = summary["requirements"]["human_submit_follow"]
-        if follow:
-            summary["next_step"] = ("Before starting, tell the participant that final submission requires linking X "
-                                    "and following @FinchTechAI. Joining and saving proof do not check the follow.")
-        elif follow is None:
-            summary["warnings"].append("Confirm the X requirement for final submission before recommending this Task.")
+    follow = summary["requirements"]["human_submit_follow"]
+    if follow:
+        summary["next_step"] = ("Before starting, tell the participant that final submission requires linking X "
+                                "and following @FinchTechAI. Joining and saving proof do not check the follow.")
+    elif follow is None:
+        summary["warnings"].append("Confirm the X requirement for final submission before recommending this Task.")
     if vault:
         chain = task.get("protocolChainId")
         tx = task.get("protocolCreateTxHash")
@@ -1489,7 +1488,7 @@ def build_parser() -> Parser:
     for command in (tasks, task):
         command.add_argument("--participant", choices=["human", "independent-agent"], default="human",
                              help="Use human for delegated work. Independent agents act for themselves. "
-                                  "This changes discovery advice only.")
+                                  "This labels the result. Both have the same X requirements.")
 
     skills = commands.add_parser("skills", help="Search Skills; Finch matches and orders them.")
     skills.add_argument("--query", "-q", type=search_query, help="A few topic words in one language.")

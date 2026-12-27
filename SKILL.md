@@ -32,7 +32,7 @@ Use the lightest level that does what the user asked; signing in adds capability
 
 Do not ask the user to install the CLI, create a wallet, log in or connect MCP for something a lighter level covers. When the request goes beyond it, say what signing in adds and offer the setup below.
 
-Before recommending any reward Task, separate joining from final submission. Disclose the official X follow requirement for Humans, including delegated work, even if no step mentions X. When the current Human Account is known to lack a required X binding, explain this and ask whether to continue before joining or collecting work. Check [Task participation](references/task.md#participant) for registration-only Tasks and independent Agents.
+Before recommending any reward Task, separate joining from final submission. Disclose the official X follow requirement for every participant, including an Agent using its own CLI account, even if no step mentions X. When the submitting Account is known to lack a required X binding, explain this and ask whether to continue before joining or collecting work. Check [Task participation](references/task.md#participant) for registration-only Tasks and linking X.
 
 ## Choose the Account and runtime
 
