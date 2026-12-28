@@ -126,7 +126,7 @@ After a cover upload succeeds, save the returned URI in the listing through MCP.
 
 ## Publication diagnostics and recovery (CLI 0.3.7+)
 
-Parse the JSON string in `error.state` for source diagnostics (`SKILL_SOURCE_SYMLINK_UNSUPPORTED`, `SKILL_SOURCE_UNREADABLE`) and final upload size (`SKILL_UPLOAD_SIZE_INVALID`, `actualBytes`, `maxBytes`). Paths are relative to the selected source. Final packages are bounded at 30 MiB (31,457,280 bytes), covers at 5 MiB and manifests at 3 MiB. Upload and download share the package ceiling. Check the separate size limit shown when publishing in the browser. Source ZIP import has its own compressed/expanded check; metadata, repacking and encryption may increase final size.
+Parse the JSON string in `error.state` for source diagnostics (`SKILL_SOURCE_SYMLINK_UNSUPPORTED`, `SKILL_SOURCE_UNREADABLE`) and final upload size (`SKILL_UPLOAD_SIZE_INVALID`, `actualBytes`, `maxBytes`). Paths are relative to the selected source. Final packages are bounded at 30 MiB (31,457,280 bytes), covers at 5 MiB and manifests at 3 MiB. Upload and download share the package ceiling. Browser publishing has the same final package limit. Keep the page open until the upload finishes. Source ZIP import has its own compressed/expanded check; metadata, repacking and encryption may increase final size.
 
 Legacy staged upload failures can include `uploadTransport`, `uploadBytes`, `uploadObjectKind`, and `ticketReleased`. A failed release may retain a ticket: finish or release it through the supported client, or follow the returned expiry guidance. You can have up to four outstanding tickets per wallet. Never print a signed upload URL or token.
 

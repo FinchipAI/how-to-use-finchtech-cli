@@ -133,7 +133,7 @@ CLI 0.3.9 provides the following diagnostic and interoperability fixes. Upgrade 
 
 Older versions of `finch mcp doctor` may change legacy wallet files and check client guides. A guide error does not prove the service is down or authorize replacing a wallet, clearing recovery state, or bypassing signing checks.
 
-CLI 0.3.7 introduced a 30 MiB final package limit across upload and download. It reads manifests with authorized external media and reports publication, presentation and legacy-recovery progress. Browser publishing retains its multipart limit and rejects external media. Follow [publication diagnostics and recovery](references/skill.md#publication-diagnostics-and-recovery-cli-037) before retrying; source ZIP limits do not include final metadata or encryption overhead.
+CLI 0.3.7 introduced a 30 MiB final package limit across upload and download. It reads manifests with authorized external media and reports publication, presentation and legacy-recovery progress. Browser publishing also supports final packages up to 30 MiB and rejects external media. Follow [publication diagnostics and recovery](references/skill.md#publication-diagnostics-and-recovery-cli-037) before retrying; source ZIP limits do not include final metadata or encryption overhead.
 
 `finch mcp doctor` checks the CLI Session and MCP discovery, not the Harness's OAuth credentials. Its `harnessOAuth.status` is `not_checked`; compare the connected MCP identity with `finch status` and use native Harness reauthorization when needed.
 
