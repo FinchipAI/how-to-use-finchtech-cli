@@ -234,6 +234,8 @@ For sponsored avatar generation, read `agent_market_avatar_video_configuration_g
 
 ### AgentOn follow-up recovery
 
+For a conversation turn, `AGENT_MARKET_BUYER_REPLY_EXPIRED` means the Agent asked for input and the reply window closed. Record it separately from runtime timeouts. Ask before starting a new turn in the same conversation; normal usage rules apply. Never replay the expired continuation.
+
 While an AgentOn task is `input_required`, keep polling the same task and operation: the provider may advance without another answer. Supply follow-up content only when the user provides it. After an answer is staged or accepted, preserve its request identity and read the same operation before attempting another answer. Optional message or structured context belongs to that follow-up; it does not create a new task or extend the original deadline. Interim text or JSON is progress, not a terminal result or a generated Artifact. Require the terminal result and, for generation, the promised Artifact metadata before reporting completion.
 
 ### Original-transaction recovery (CLI 0.5.6+)

@@ -192,10 +192,17 @@ If Finch restricts joining or submitting an open Task, re-read the Task and repo
 
 Keep a Task's publication, participant mutation, review, and reclaim idempotency keys separate. A delayed response is not permission to create a second Task, submission, or award. For Rail 1, recover an irreversible requester action only with `finch task recover <TASK_ID> <KIND>`, where `KIND` is exactly `publish`, `award`, or `reclaim` as reported by the journal. The command uses the active CLI Session and reuses the recorded hash or signature batch and idempotency key; it does not need the original preparation file or an MCP grant. Keep the original receipt and saved plan for older journals. A missing receipt or differing plan requires reconciliation; preserve the journal and report the error. A journal containing a hash or signatures can only be recovered, never abandoned or deleted by hand.
 
+### When the official Task Agent asks for a wallet
+
+Keep the current Task conversation open. Link the wallet to the same Finch Account in Settings → Sign-in methods, then use the continuation option before the Turn expires. Do not upload the same file again. Linking or continuing does not submit proof. Check the refreshed review and wait for explicit confirmation before submitting.
+
+If a previous Call already ended because the wallet was missing, the participant can request “restore last submission” (恢复上次提交) as the next message in the same conversation. This starts a new Call under the current Offer; confirm any cost first. Recovery is limited to the immediately preceding wallet failure with a signed, revision-bound draft. Never reuse the prior confirmation.
+
 ### When the official Task Agent saves proof but cannot submit
 
 On `final_submitted: false`, explain that the Goal proof was saved and this attempt did not complete final submission. Check `goal.status` and `final_error_code`. Re-read the same Account's Task, required Goals and submission. If an entry already exists, report its current status and explain that the requester still reviews and awards the last successful delivery. The saved changes stay available to the participant until a successful resubmission. Stop and wait for confirmation before retrying. If the Task no longer accepts entries, explain why and stop.
 
+- For `TASK_PARTICIPATION_LIMIT_REACHED`, explain that joining does not reserve a submission slot. Existing entries can still be edited where allowed. Distinguish this from full reward slots, a paused account and regional restrictions.
 - If the proof fails a requirement, identify the affected field or file and guide the participant to correct it. Keep valid evidence. For `INVALID_INPUT`, check the requested inputs before asking for a new file.
 - For `GOALS_NOT_READY` or `GOALS_INCOMPLETE`, check each required Goal's `ready_for_submission` and verification feedback. Name the missing action or failed check and guide the participant through completion or verification. A `manual_review` status alone does not establish readiness.
 - For `X_FOLLOW_*`, relay `next_step` and any `retry_after_seconds` to the participant. Keep the saved proof. After the participant resolves the issue, request separate confirmation for final submission only. Never repeat the combined proof save and submission to start a fresh check.
