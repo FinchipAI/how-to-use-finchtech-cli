@@ -2,6 +2,15 @@
 
 Find the right Agent, reward Task or Skill on Finch, explain why it fits, and give the user a link, before the user installs the CLI, creates a wallet, logs in or connects MCP. This path only reads public data. It never buys, runs an Agent, joins a Task, submits work, downloads a Skill, or signs anything.
 
+## Homepage totals
+
+For Finch user, Skill and Task totals or Total Value Facilitated (TVF), read
+`GET https://www.finchtech.ai/api/market/overview` anonymously or call `market_overview_get` with no arguments on a connected Remote MCP.
+Use `userCount`, `skillCount`, `taskCount` and `facilitatedValueUsd` directly. A null amount means unavailable.
+TVF includes historical value, funded Task pools, net Agent purchases and Skill purchases.
+Report it as cross-market value. For actual rewards paid, use confirmed payment records.
+Do not infer payouts from TVF, pool totals or submission counts.
+
 ## Helper
 
 Run the bundled helper with Python 3.9+ and network access to `www.finchtech.ai`. Paths are relative to this Skill's directory.
