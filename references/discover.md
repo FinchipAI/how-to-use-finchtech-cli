@@ -18,7 +18,7 @@ Run the bundled helper with Python 3.9+ and network access to `www.finchtech.ai`
 ```bash
 python3 scripts/finch_discover.py agents --query "<topic words>" [--limit 5] [--cursor <next_cursor>] [filters]
 python3 scripts/finch_discover.py agent <serviceVersionId | Agent page URL>
-python3 scripts/finch_discover.py tasks [--joinable] [--no-x] [--participant human|independent-agent] [--limit 10] [--page 1] [filters]
+python3 scripts/finch_discover.py tasks [--section active|ended|all] [--joinable] [--no-x] [--participant human|independent-agent] [--limit 10] [--page 1] [filters]
 python3 scripts/finch_discover.py task <taskId | Task page URL>
 python3 scripts/finch_discover.py skills --query "<topic words>" [--limit 10] [--cursor <next_cursor>] [filters]
 python3 scripts/finch_discover.py skill <slug | Skill page URL>
@@ -48,6 +48,8 @@ Each search command (`agents`, `tasks`, `skills`) sends exactly one search reque
 6. If no Agent is built for the need, say so first, then offer the closest options and state exactly what each one lacks. Never invent an Agent, a capability or a price.
 
 ## Find a Task
+
+For the number of public Tasks, use `tasks --section all --limit 1` and read `total_visible`. With MCP, use `task_market_tasks_list` with `section: "all"` and read `total`. A total covers every matching page under the current visibility rules. The default section is active. Both all and ended include read-only historical Tasks. Entries with `source: "agenton"` show the original reward currency and amount, submissions (`entries`) and approvals (`confirmed`). An approval count does not establish a payment. Use the returned historical link. Never attempt to join, submit, read a live pool or claim a reward on history. Minimum reward filters compare USDC only.
 
 1. Map the request to filters. Finch applies `--query` (a few words; Task search reads titles, descriptions and the steps, and matches platform and step words such as X, Twitter, follow or register in English and Chinese), `--when upcoming` for Tasks that have not opened, `--section ended` for past Tasks, `--model`, `--category` and `--sort`. The helper applies the rest to the returned page: `--joinable` (checks each remaining candidate's detail and keeps only Tasks a new account can join now); `--no-x` to keep only Tasks confirmed to need no X account for the selected participant, including submission requirements; `--min-reward` (total pool) or `--min-per-entry`.
 2. Run `tasks ...`. It returns one page of `--limit` Tasks (default 10, at most 100) in Finch's order: by relevance with `--query`, newest first without it, unless `--sort` says otherwise. The helper's filters can leave fewer than `--limit`; with them, a larger `--limit` (at most 50 with `--joinable` or `--no-x`) covers more Tasks in one run, and `--page <next_page>` continues when the user wants more. Without `--joinable`, `open_for_entries` is `false` or `null`, never `true`: a list row cannot see the region restriction. Sort the returned Tasks yourself by `reward_per_entry` or `reward_pool` when reward matters, and say the order covers this page. When `--joinable` rules Tasks out, `excluded_after_detail_check_tasks` and `unconfirmed_tasks` give each one's `blockers` or `unknowns`; quote those reasons instead of guessing. When `--joinable` leaves few or no results, keep any requested `--no-x` constraint and try without `--joinable` (or with `--when upcoming`) and mention Tasks that open soon, with `opens_in`.
@@ -116,8 +118,8 @@ All are anonymous `GET` requests on `https://www.finchtech.ai`, listed in Finch'
 | `/api/v1/agent-market/catalog/services/{versionId}` | Detail: offers or Direct contract, schemas, artifact contract, support contact | none |
 | `/api/v1/agent-market/catalog/services/{versionId}/reviews` | Rating summary and reviews, newest first | `page`, `perPage` 1-50 |
 | `/api/agent-market/slowmist-audit-reports/{versionId}` | Audit report PDF, when the audit passed | none |
-| `/api/tasks` | Public Task list, region-filtered, with each Task's submitter cap | `section` active/ended, `sort` latest/hot/top/relevance (relevance by default with `q`), `taskStatus` all/active/upcoming/ended, `category`, `q` (at most 200 characters), `status`, `participationModel` competition/collaborative, `page`, `perPage` 1-100 |
-| `/api/tasks/{id}` | Task detail with ordered goals and eligibility flags | none |
+| `/api/tasks` | Public Task list, region-filtered, with each Task's submitter cap | `section` active/ended/all, `sort` latest/hot/top/relevance (relevance by default with `q`), `taskStatus` all/active/upcoming/ended, `category`, `q` (at most 200 characters), `status`, `participationModel` competition/collaborative, `page`, `perPage` 1-100 |
+| `/api/tasks/{id}` | Task detail with ordered goals and eligibility flags, or a read-only historical introduction with submissionCount and confirmedCount | none |
 | `/api/tasks/{id}/vault` | Live on-chain pool: deposited, paid, refunded, available | none |
 | `/api/tasks/types` | Goal type labels, verification mode and proof types | none |
 | `/api/skills/catalog` | Skill search (alias of `/api/market/search?kind=skill`): cards with `plaintext` (access), badges, price and chain | `q` (at most 200 characters), `category`, `price` any/free/paid, `access` any/public/protected, `sort` relevance/recent/price, `cursor`; 50 per page |

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inputs: Finch's public anonymous read APIs (www.finchtech.ai or an allowed FINCH_BASE_URL) and command-line filters.
-Outputs: One JSON envelope per run: Agents or Skills in Finch's search order, one Agent's or Skill's detail, Task summaries, or one Task's detail with risk warnings, proof fields and X requirements for final submission.
+Outputs: One JSON envelope per run: Agents or Skills in Finch's search order, one Agent's or Skill's detail, Task summaries, read-only historical introductions with counts, or one current Task's detail with risk warnings, proof fields and X requirements for final submission.
 Role: Lets the finch-market Skill find and compare Agents, reward Tasks and Skills before login; it never buys, invokes, joins, submits, downloads or signs.
 
 Each search command sends one search request and keeps Finch's order. Filters Finch cannot apply run
@@ -41,7 +41,7 @@ from decimal import Decimal, InvalidOperation
 
 SKILL = "finch-market"
 HELPER = "finch_discover"
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 DESCRIPTION = "Find Agents, reward Tasks and Skills on the Finch marketplace without signing in."
 DEFAULT_BASE_URL = "https://www.finchtech.ai"
 USER_AGENT = f"{SKILL}-discover/{VERSION} (+https://www.finchtech.ai/llms.txt)"
@@ -739,6 +739,21 @@ def entry_state(task: dict, slots: int | None, now: datetime) -> bool | None:
     return None
 
 
+def historical_task(task: dict, base: str) -> dict:
+    """Only the published introduction. No eligibility, Goal, wallet or pool lookups."""
+    task_id = task["id"]
+    return {
+        "task_id": task_id, "source": "agenton", "title": task["title"], "status": task["status"],
+        "description": task.get("description"), "open_for_entries": False, "can_join_now": False,
+        "reward_pool": {"amount": decimal_text(task["rewardAmount"]), "currency": task["rewardCurrency"]},
+        "entries": task["submissionCount"], "confirmed": task["confirmedCount"],
+        "created_at": task["createdAt"], "starts_at": task.get("startedAt"), "deadline": task.get("deadline"),
+        "participation_model": task.get("participationModel"),
+        "url": f"{base}/market/tasks/agenton/{urllib.parse.quote(task_id, safe='')}",
+        "next_step": "Historical record only. Participation, submissions and reward claims are closed.",
+    }
+
+
 def task_summary(task: dict, base: str, now: datetime, warnings: list[str] | None = None,
                  participant: str = "human") -> dict:
     config = task.get("extraConfig") or {}
@@ -762,6 +777,7 @@ def task_summary(task: dict, base: str, now: datetime, warnings: list[str] | Non
         "payout_mode": mode,
         "winner_slots_left": slots,
         "entries": task.get("submissionCount"),
+        "confirmed": task.get("confirmedCount"),
         "starts_at": task.get("startAt"),
         "opens_in": time_left(start, now) if status == "not_started" and start else None,
         "deadline": task.get("deadline"),
@@ -841,6 +857,16 @@ def cmd_tasks(client: Client, args) -> dict:
     min_entry = Decimal(str(args.min_per_entry)) if args.min_per_entry is not None else None
     summaries, ruled_out_by_list, filtered_out = [], 0, 0
     for task in tasks:
+        if task.get("source") == "agenton":
+            # Eligibility and per-entry terms do not exist for archived Tasks.
+            if args.joinable:
+                ruled_out_by_list += 1
+            elif (args.no_x or min_entry is not None or (min_reward is not None and
+                  (task["rewardCurrency"] != "USDC" or Decimal(task["rewardAmount"]) < min_reward))):
+                filtered_out += 1
+            else:
+                summaries.append(historical_task(task, client.base))
+            continue
         summary = task_summary(task, client.base, now, warnings, participant)
         if ((min_reward is not None and Decimal(summary["reward_pool"]["amount"] or 0) < min_reward)
                 or (min_entry is not None and Decimal(summary["reward_per_entry"] or 0) < min_entry)
@@ -903,7 +929,7 @@ def cmd_tasks(client: Client, args) -> dict:
         "notes": ["Anonymous Task discovery does not establish participation eligibility; "
                   "a signed-in user in another region may see a different list."],
     }
-    if any(s["requirements"]["human_submit_follow"] for s in summaries):
+    if any(s.get("requirements", {}).get("human_submit_follow") for s in summaries):
         data["notes"].append("Tell the participant before starting: Tasks marked human_submit_follow require "
                              "a linked X account following @FinchTechAI for final submission, even if they can join now.")
     if args.no_x:
@@ -1013,6 +1039,8 @@ def cmd_task(client: Client, args) -> dict:
     now = now_utc()
     warnings: list[str] = []
     task = client.get(f"/api/tasks/{task_id}")
+    if task.get("source") == "agenton":
+        return historical_task(task, client.base)
     try:
         catalog = client.get("/api/tasks/types")
         types = {t["key"]: t for t in catalog.get("goalTypes") or [] if t.get("key")}
@@ -1469,13 +1497,13 @@ def build_parser() -> Parser:
     tasks.add_argument("--query", "-q", type=search_query, help="A few words matched by Finch's Task search.")
     tasks.add_argument("--limit", type=positive_int(100), default=10, help="Page size Finch returns.")
     tasks.add_argument("--page", type=page_number, default=1, help="next_page of an earlier run.")
-    tasks.add_argument("--section", choices=["active", "ended"], default="active")
+    tasks.add_argument("--section", choices=["active", "ended", "all"], default="active")
     tasks.add_argument("--when", choices=["all", "active", "upcoming", "ended"], default="all")
     tasks.add_argument("--sort", choices=["latest", "hot", "top", "relevance"],
                        help="Finch's order. Default: relevance with --query, latest without.")
     tasks.add_argument("--category", choices=["twitter", "activity", "content", "feedback", "custom"])
     tasks.add_argument("--model", choices=["competition", "collaborative"])
-    tasks.add_argument("--min-reward", type=float, help="Minimum total reward pool (applied to the page).")
+    tasks.add_argument("--min-reward", type=float, help="Minimum total reward pool in USDC (applied to the page).")
     tasks.add_argument("--min-per-entry", type=float, help="Minimum reward per entry (applied to the page).")
     tasks.add_argument("--no-x", action="store_true",
                        help="Only Tasks with no X requirement for the selected participant. Checks details (limit 50).")
